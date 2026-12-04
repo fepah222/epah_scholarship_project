@@ -1,0 +1,102 @@
+/* Adaptive layout layer for phones, tablets and desktop.
+   Keeps existing visual identity and page content; only adjusts layout and usability. */
+:root {
+  --page-gutter: clamp(14px, 3.2vw, 32px);
+  --tap-size: 44px;
+}
+html { -webkit-text-size-adjust: 100%; }
+body { min-width: 320px; }
+img, video, iframe { max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { touch-action: manipulation; }
+a, button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.container { width: min(100%, 1230px); }
+.container > * { min-width: 0; }
+table { width: 100%; border-collapse: collapse; }
+.table-wrap, .table-responsive, .overflow-x-auto { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre, code { overflow-wrap: anywhere; }
+input, select, textarea { max-width: 100%; min-height: var(--tap-size); }
+textarea { min-height: 120px; }
+button, .button { min-height: var(--tap-size); }
+.card, .form-wrap, .scholarship-card, .institution-card { min-width: 0; }
+.stats { flex-wrap: wrap; }
+.profile-grid { align-items: start; }
+.search, .chat-send, .post form { min-width: 0; }
+.search > *, .chat-send > *, .post form > * { min-width: 0; }
+.footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+
+@media (max-width: 1024px) {
+  .container { padding-left: var(--page-gutter); padding-right: var(--page-gutter); }
+  .topbar { padding-left: var(--page-gutter); padding-right: var(--page-gutter); }
+  .desktop-nav { gap: 14px; }
+  .home-hero { gap: 22px; }
+  .profile-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+}
+
+@media (max-width: 760px) {
+  .container { padding-top: 22px; padding-bottom: 38px; }
+  .home-hero { grid-template-columns: 1fr; }
+  .scholarship-grid, .institution-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-grid { grid-template-columns: 1fr; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat { min-width: 0; padding: 15px; }
+  .section-heading { align-items: flex-start; }
+  .closing-banner { align-items: flex-start; flex-direction: column; }
+  .closing-banner .button { width: auto; max-width: 100%; }
+  .form-wrap { margin: 20px auto; padding: clamp(18px, 4vw, 28px); }
+}
+
+@media (max-width: 620px) {
+  body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .container { padding: 15px 14px 28px; }
+  .topbar { min-height: 62px; height: auto; padding-top: 8px; padding-bottom: 8px; }
+  .brand { gap: 8px; }
+  .brand small { letter-spacing: 1px; }
+  .mobile-bottom-nav { padding-bottom: calc(7px + env(safe-area-inset-bottom)); }
+  .home-hero, .campus-hero { max-width: 100%; }
+  .scholarship-grid, .institution-grid { grid-template-columns: minmax(0, 1fr); }
+  .scholarship-photo { height: clamp(155px, 48vw, 220px); }
+  .institution-cover { height: clamp(125px, 38vw, 180px); }
+  .section-heading { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .section-heading .section-link { align-self: flex-start; }
+  .trust-strip { grid-template-columns: 1fr; gap: 13px; margin-bottom: 34px; }
+  .editorial-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .closing-banner { padding: 23px 19px; }
+  .closing-banner .button, .actions .button, .form-wrap .button { width: 100%; }
+  .form-wrap { width: 100%; max-width: 100%; margin: 12px auto; padding: 20px 16px; }
+  .form-wrap h1 { font-size: clamp(22px, 6vw, 28px); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat strong { font-size: 23px; }
+  .cover { min-height: 190px; padding: 18px; }
+  .cover-inner { align-items: flex-start; flex-wrap: wrap; }
+  .cover h1 { font-size: clamp(22px, 6vw, 30px); overflow-wrap: anywhere; }
+  .profile-actions { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .search, .chat-send { flex-direction: column; align-items: stretch; }
+  .search .button, .chat-send button { width: 100%; }
+  .post form { align-items: stretch; flex-direction: column; }
+  .chat-message { max-width: 94%; overflow-wrap: anywhere; }
+  .card { padding: 17px; }
+  .mobile-menu-panel { width: min(300px, calc(100vw - 20px)); }
+  .footer { padding-left: 16px; padding-right: 16px; }
+}
+
+@media (max-width: 380px) {
+  .container { padding-left: 11px; padding-right: 11px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat { padding: 12px; }
+  .stat strong { font-size: 21px; }
+  .mobile-bottom-nav .mobile-nav-link { border-radius: 9px; }
+  .mobile-bottom-nav .mobile-nav-link .nav-label { font-size: 8px; }
+  .form-wrap { padding: 17px 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
