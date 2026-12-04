@@ -10,6 +10,8 @@ from .extensions import csrf, db, login_manager, migrate, socketio
 def create_app(config_class=Config):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class)
+    if not app.config.get("SECRET_KEY"):
+        raise RuntimeError("SECRET_KEY must be configured in production before the application can start.")
     app.config.setdefault("APPLICATION_NAME", "Epah Scholarship")
     app.jinja_env.globals["getattr"] = getattr
 
