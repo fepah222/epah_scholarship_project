@@ -2,9 +2,9 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#075b43">
-  <meta name="description" content="Discover verified scholarships and connect with trusted educational institutions across Cameroon and beyond.">
-  <title>{% block title %}Epah Scholarship{% endblock %}</title>
+  <meta name="theme-color" content="#14243A">
+  <meta name="description" content="ScholarBoard helps students discover scholarships and connect with verified educational institutions.">
+  <title>{% block title %}ScholarBoard{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -14,8 +14,7 @@
 <body>
 <header class="topbar">
   <div class="topbar-start">
-  <button class="back-button" type="button" data-back-button aria-label="Go back" title="Go back">←</button>
-  <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">E</span><span>Epah <b>Scholarship</b><small>CONNECT · APPLY · SUCCEED</small></span></a>
+  <a class="brand" href="{{ url_for('home') }}" aria-label="ScholarBoard home"><img class="brand-logo" src="{{ url_for('static', filename='images/scholarboard-logo.png') }}" alt="ScholarBoard"></a>
   </div>
   <nav class="desktop-nav">
     <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
@@ -35,7 +34,7 @@
   <details class="mobile-menu">
     <summary aria-label="Open website menu"><span class="menu-bars" aria-hidden="true">☰</span><span>Menu</span></summary>
     <div class="mobile-menu-panel">
-      <p class="mobile-menu-heading">Explore Epah Scholarship</p>
+      <p class="mobile-menu-heading">Explore ScholarBoard</p>
       <a href="{{ url_for('home') }}">⌂ <span data-en="Home" data-fr="Accueil">Home</span></a>
       <a href="{{ url_for('scholarships.index') }}">✧ <span data-en="Scholarships" data-fr="Bourses">Scholarships</span></a>
       {% if current_user.is_authenticated %}
@@ -80,6 +79,6 @@
     <a class="mobile-nav-link {% if request.endpoint and request.endpoint.startswith('auth.login') %}active{% endif %}" href="{{ url_for('auth.login') }}" aria-label="Log in"><span class="nav-icon" aria-hidden="true">◎</span><small class="nav-label">Log in</small></a>
   {% endif %}
 </nav>
-<footer class="footer">Epah Scholarship <span>·</span> Connecting ambition with opportunity</footer>
+<footer class="footer">ScholarBoard <span>·</span> Discover · Apply · Fund your education</footer>
 </body>
 </html>
