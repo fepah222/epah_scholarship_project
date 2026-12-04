@@ -192,7 +192,7 @@ def test_profile_image_upload_accepts_png_signature(app):
         assert (Path(app.config["PUBLIC_UPLOAD"]) / saved).is_file()
 
 
-def test_verified_institution_publishes_scholarship_immediately(client, app):
+def test_verified_institution_submits_scholarship_for_admin_review(client, app):
     with app.app_context():
         institution_user = make_user("institution", "Approved Institution", "approved@example.test")
         institution = InstitutionProfile(
@@ -213,11 +213,11 @@ def test_verified_institution_publishes_scholarship_immediately(client, app):
 
         scholarship = Scholarship.query.filter_by(title="Immediate Publication Award").one()
         assert response.status_code == 302
-        assert scholarship.approval_status == "approved"
-        assert scholarship.publication_status == "published"
+        assert scholarship.approval_status == "pending"
+        assert scholarship.publication_status == "draft"
         guest = app.test_client()
         guest_response = guest.get(f"/scholarships/{scholarship.slug}")
-        assert guest_response.status_code == 200
+        assert guest_response.status_code == 404
 
 
 def test_unapproved_institution_cannot_publish_scholarship(client, app):
