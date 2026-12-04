@@ -387,3 +387,86 @@
     z-index:101;
   }
 }
+
+/* =========================================================
+   GLOBAL EPAH SCHOLARSHIP BRAND SYSTEM
+   Applied across public, student, institution and admin pages.
+   ========================================================= */
+:root{
+  --green:#266210;
+  --green-deep:#063B00;
+  --green-dark:#063B00;
+  --gold:#90B800;
+  --gold-soft:#eef1e8;
+  --ink:#172116;
+  --muted:#68745f;
+  --paper:#fbfcf8;
+  --surface:#ffffff;
+  --line:#e2e8dc;
+  --palette-muted:#9BA685;
+  --shadow:0 16px 44px rgba(6,59,0,.10);
+  --soft-shadow:0 7px 22px rgba(6,59,0,.07);
+}
+[data-theme=dark]{
+  --green:#90B800;
+  --green-deep:#266210;
+  --green-dark:#063B00;
+  --gold:#90B800;
+  --gold-soft:#26331e;
+  --ink:#f2f5ed;
+  --muted:#b7c0aa;
+  --paper:#11170f;
+  --surface:#1b2418;
+  --line:#35432d;
+  --palette-muted:#9BA685;
+}
+html,body{background:var(--paper);color:var(--ink)}
+body{accent-color:var(--green)}
+.topbar,.footer,.mobile-bottom-nav,.mobile-menu-panel{background:var(--surface);border-color:var(--line)}
+.brand-mark,.verified-mark{background:var(--green-deep);color:#fff}
+.brand b,.desktop-nav>a:hover,.desktop-nav>a[aria-current=page],
+.section-link,.eyebrow,.institution-name,.deadline span,.card-action,
+.nav-link:hover,.muted a{color:var(--green)}
+.desktop-nav>a[aria-current=page]{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:7px}
+.button,.button:not(.secondary):not(.danger),button[type=submit]:not(.nav-link):not(.password-toggle){
+  background:var(--green-deep);color:#fff;border:1px solid var(--green-deep)
+}
+.button:hover,button[type=submit]:not(.nav-link):not(.password-toggle):hover{background:var(--green);border-color:var(--green)}
+.button.secondary{background:var(--surface);color:var(--green-deep);border:1px solid var(--green)}
+.button.danger{background:#a83d35;color:#fff;border-color:#a83d35}
+.theme-toggle{border-color:var(--line);background:var(--surface);color:var(--green-deep)}
+.theme-toggle:hover{border-color:var(--green);background:var(--gold-soft)}
+.form-wrap,.card,.stat,.scholarship-card,.institution-card,.chat-box,
+.empty-state,.mobile-menu-panel{background:var(--surface);border-color:var(--line);box-shadow:var(--soft-shadow)}
+.form-wrap h1,.card h3,.section-heading h2,.closing-banner h2{color:var(--ink)}
+input,textarea,select{background:var(--surface);color:var(--ink);border-color:var(--line)}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(144,184,0,.25);border-color:var(--green)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+.check input{accent-color:var(--green)}
+.flash,.pill,.comment{background:var(--gold-soft);color:var(--green-deep);border-color:var(--line)}
+.flash.success{background:#edf3e7;color:#244b16}
+.flash.danger,.button.danger{background:#a83d35;color:#fff}
+.stats .stat strong,.stat strong{color:var(--green)}
+.cover,.home-hero{background-color:var(--green-deep)}
+.institution-section{background:var(--gold-soft)}
+.photo-label,.hero-stamp,.note-icon,.proof-mark{background:var(--gold);color:var(--green-deep)}
+.closing-banner{background:var(--green-deep);color:#fff}
+.closing-banner .eyebrow{color:var(--gold)}
+.closing-banner p:not(.eyebrow){color:#e6eddc}
+.mobile-bottom-nav .mobile-nav-link{background:var(--gold-soft);border-color:var(--line);color:var(--green-deep)}
+.mobile-bottom-nav .mobile-nav-link.active{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
+.mobile-menu>summary{background:var(--gold-soft);border-color:var(--line);color:var(--green-deep)}
+.mobile-menu[open]>summary,.mobile-menu-logout button{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
+.mobile-menu-panel>a,.mobile-menu-logout button{border-color:var(--line);background:var(--gold-soft);color:var(--green-deep)}
+.mobile-menu-logout button{background:var(--green-deep);color:#fff}
+.chat-message{background:var(--gold-soft);color:var(--ink)}
+.chat-send button{background:var(--green-deep);color:#fff;border:1px solid var(--green-deep);border-radius:8px;padding:10px 15px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[data-theme=dark] .flash.success{background:#263a20;color:#dcebcf}
+[data-theme=dark] .flash.danger{background:#482522;color:#ffe2dc}
+[data-theme=dark] .mobile-bottom-nav .mobile-nav-link{background:#26331e;color:#e8efdf}
+[data-theme=dark] .mobile-bottom-nav .mobile-nav-link.active{background:var(--green-deep);color:#fff}
+[data-theme=dark] .mobile-menu-panel>a{background:#26331e;color:#e8efdf}
+[data-theme=dark] .institution-section{background:#202b1b}
+[data-theme=dark] .photo-label{color:#172116}
+
