@@ -5,7 +5,7 @@
   <p class="eyebrow">JOIN THE COMMUNITY</p>
   <h1>Create your account</h1>
   <p class="muted">Register as a student or an institution.</p>
-  <form method="post" id="registrationForm">
+  <form method="post" id="registrationForm" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Account type
       <select name="role" required>
@@ -14,6 +14,16 @@
       </select>
     </label>
     <label>Full name / institution name<input name="full_name" required maxlength="140" autocomplete="name"></label>
+    <div id="institutionImageFields" hidden>
+      <p class="muted">School images (optional)</p>
+      <label>School logo (JPG, PNG or WEBP, maximum 8 MB)
+        <input type="file" name="institution_logo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+      </label>
+      <label>School cover / campus image (JPG, PNG or WEBP, maximum 8 MB)
+        <input type="file" name="institution_cover" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+      </label>
+      <p class="muted">You can also add or change these images later from Edit institution profile.</p>
+    </div>
     <label>Email address<input type="email" name="email" required maxlength="255" autocomplete="email"></label>
     <label>Password
       <span class="password-field">
@@ -43,6 +53,17 @@ document.querySelectorAll('[data-password-toggle]').forEach(function(button){
     button.setAttribute('aria-pressed',String(reveal));
   });
 });
+const roleSelect=document.querySelector('select[name="role"]');
+const institutionImageFields=document.getElementById('institutionImageFields');
+function updateInstitutionFields(){
+  const isInstitution=roleSelect.value==='institution';
+  institutionImageFields.hidden=!isInstitution;
+  institutionImageFields.querySelectorAll('input[type="file"]').forEach(function(input){
+    input.disabled=!isInstitution;
+  });
+}
+roleSelect.addEventListener('change',updateInstitutionFields);
+updateInstitutionFields();
 const password=document.getElementById('registerPassword');
 const confirmPassword=document.getElementById('confirmPassword');
 const strength=document.getElementById('passwordStrength');
