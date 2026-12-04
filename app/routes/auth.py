@@ -32,7 +32,7 @@ def issue_verification(user):
     raw=secrets.token_urlsafe(32)
     db.session.add(EmailVerificationToken(id=uid(),user_id=user.id,token_hash=digest(raw),expires_at=datetime.now(timezone.utc)+timedelta(hours=24)))
     link=url_for("auth.verify_email",token=raw,_external=True)
-    return send_mail(user.email,"Verify your Epah Scholarship account",f"Hello {user.full_name},\\n\\nVerify within 24 hours: {link}\\n")
+    return send_mail(user.email,"Verify your Epah Scholarship account",f"Hello {user.full_name},\n\nVerify within 24 hours: {link}\n")
 def authenticate(email,password):
     user=User.query.filter_by(email=email.strip().lower()).first()
     if user and user.check_password(password) and user.email_verified and user.account_status=="active":
@@ -44,7 +44,7 @@ def register():
     if request.method=="POST":
         role=request.form.get("role","student").strip(); name=request.form.get("full_name","").strip()
         email=request.form.get("email","").strip().lower(); password=request.form.get("password",""); confirm=request.form.get("confirm_password","")
-        valid=re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+",email) is not None
+        valid=re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",email) is not None
         if role not in ("student","institution"): flash("Choose a valid account type.","danger")
         elif not name or len(name)>140 or not valid: flash("Enter a valid name and email address.","danger")
         elif len(password)<12: flash("Your password must contain at least 12 characters.","danger")
@@ -88,7 +88,7 @@ def forgot_password():
         if user:
             raw=secrets.token_urlsafe(32); db.session.add(PasswordResetToken(id=uid(),user_id=user.id,token_hash=digest(raw),expires_at=datetime.now(timezone.utc)+timedelta(minutes=30)))
             link=url_for("auth.reset_password",token=raw,_external=True)
-            send_mail(user.email,"Reset your Epah Scholarship password",f"Reset within 30 minutes: {link}\\n")
+            send_mail(user.email,"Reset your Epah Scholarship password",f"Reset within 30 minutes: {link}\n")
             db.session.commit()
         flash("If an eligible account exists, password reset instructions will be sent.","info"); return redirect(url_for("auth.login"))
     return render_template("auth/forgot_password.html")
