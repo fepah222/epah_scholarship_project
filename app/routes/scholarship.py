@@ -202,7 +202,7 @@ def save(scholarship_id):
     if current_user.role != "student":
         abort(403)
     profile = StudentProfile.query.filter_by(user_id=current_user.id).first_or_404()
-    scholarship = public_scholarships_query().filter_by(id=scholarship_id).first_or_404()
+    scholarship = public_scholarships_query().filter(Scholarship.id == scholarship_id).first_or_404()
 
     existing = SavedScholarship.query.filter_by(
         student_id=profile.id, scholarship_id=scholarship.id
