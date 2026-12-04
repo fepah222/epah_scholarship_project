@@ -495,3 +495,7 @@ html[data-theme=dark] body{background:var(--paper);color:var(--ink)}
  .topbar-start .brand{font-size:13px}
  .language-switch select{min-width:48px;padding:6px}
 }
+
+/* ScholarBoard header identity */
+.brand-logo{display:block;width:clamp(170px,20vw,245px);height:54px;object-fit:contain;object-position:left center}
+@media(max-width:620px){.brand-logo{width:174px;height:46px}}
