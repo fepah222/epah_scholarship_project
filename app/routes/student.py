@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 
 from ..extensions import db
-from ..models import StudentProfile, Scholarship, Application, SavedScholarship
+from ..models import StudentProfile, InstitutionProfile, Scholarship, Application, SavedScholarship
 from ..uploads import save_public_image, remove_public_image
 
 bp = Blueprint("student", __name__, url_prefix="/student")
@@ -21,7 +21,7 @@ def dashboard():
     saved = SavedScholarship.query.filter_by(student_id=student.id).count() if student else 0
     applications = Application.query.filter_by(student_id=student.id).count() if student else 0
     scholarships = (
-        Scholarship.query.filter_by(approval_status="approved", publication_status="published")
+        Scholarship.query.join(InstitutionProfile).filter(\n            Scholarship.approval_status="approved",\n            Scholarship.publication_status="published",\n            InstitutionProfile.verification_status="approved",\n        )
         .order_by(Scholarship.created_at.desc()).all()
     )
     return render_template(
