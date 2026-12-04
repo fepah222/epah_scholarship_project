@@ -5,6 +5,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_user, logout_user, current_user
 from ..extensions import db
 from ..models import User, StudentProfile, InstitutionProfile, UserSettings, EmailVerificationToken, PasswordResetToken
+from ..uploads import save_public_image
 bp=Blueprint("auth",__name__,url_prefix="/auth")
 def uid(): return str(uuid.uuid4())
 def digest(token): return hashlib.sha256(token.encode()).hexdigest()
@@ -53,8 +54,26 @@ def register():
         else:
             user=User(id=uid(),full_name=name,email=email,role=role,account_status="pending",email_verified=False)
             user.set_password(password); db.session.add(user); db.session.flush()
-            if role=="student": db.session.add(StudentProfile(id=uid(),user_id=user.id))
-            else: db.session.add(InstitutionProfile(id=uid(),user_id=user.id,institution_name=name,official_email=email))
+            if role=="student":
+                db.session.add(StudentProfile(id=uid(),user_id=user.id))
+            else:
+                institution = InstitutionProfile(
+                    id=uid(), user_id=user.id, institution_name=name,
+                    official_email=email,
+                )
+                db.session.add(institution)
+                try:
+                    for field, attribute, folder in (
+                        ("institution_logo", "logo_path", "institution-logos"),
+                        ("institution_cover", "cover_photo_path", "institution-covers"),
+                    ):
+                        upload = request.files.get(field)
+                        if upload and upload.filename:
+                            setattr(institution, attribute, save_public_image(upload, folder))
+                except ValueError as error:
+                    db.session.rollback()
+                    flash(str(error), "danger")
+                    return render_template("auth/register.html"), 400
             db.session.add(UserSettings(id=uid(),user_id=user.id)); sent=issue_verification(user); db.session.commit()
             flash("Account created. Check your email and verify before logging in." if sent else "Account saved, but verification email could not be sent. Configure SMTP and request a new link.","success" if sent else "warning")
             return redirect(url_for("auth.login"))
