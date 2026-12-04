@@ -141,12 +141,12 @@ def create():
             available_positions=positions,
             application_method="external" if external_url else "platform",
             external_application_url=external_url or None,
-            approval_status="approved",
-            publication_status="published",
+            approval_status="pending",
+            publication_status="draft",
         )
         db.session.add(scholarship)
         db.session.commit()
-        flash("Your scholarship is now published and visible to everyone.", "success")
+        flash("Your scholarship has been submitted for administrator review. It will become public after approval.", "success")
         return redirect(url_for("institution.dashboard"))
 
     return render_template("scholarships/create.html")
