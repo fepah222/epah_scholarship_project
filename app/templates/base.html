@@ -19,15 +19,15 @@
   </div>
   <nav class="desktop-nav">
     <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
-    <a href="{{ url_for('scholarships.index') }}">Scholarships</a>
+    <a href="{{ url_for('scholarships.index') }}" data-en="Scholarships" data-fr="Bourses">Scholarships</a>
     {% if current_user.is_authenticated %}
-      {% if current_user.role=='student' %}<a href="{{ url_for('student.dashboard') }}">My dashboard</a>
-      {% elif current_user.role=='institution' %}<a href="{{ url_for('institution.dashboard') }}">Institution</a>
-      {% elif current_user.role=='admin' %}<a href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
-      <a href="{{ url_for('messaging.inbox') }}">Messages</a>
+      {% if current_user.role=='student' %}<a href="{{ url_for('student.dashboard') }}" data-en="My dashboard" data-fr="Mon tableau de bord">My dashboard</a>
+      {% elif current_user.role=='institution' %}<a href="{{ url_for('institution.dashboard') }}" data-en="Institution" data-fr="Établissement">Institution</a>
+      {% elif current_user.role=='admin' %}<a href="{{ url_for('admin.dashboard') }}" data-en="Admin" data-fr="Administration">Admin</a>{% endif %}
+      <a href="{{ url_for('messaging.inbox') }}" data-en="Messages" data-fr="Messages">Messages</a>
       <form method="post" action="{{ url_for('auth.logout') }}" class="nav-logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-link">Log out</button></form>
     {% else %}
-      <a href="{{ url_for('auth.login') }}">Log in</a><a class="button small" href="{{ url_for('auth.register') }}">Create account</a>
+      <a href="{{ url_for('auth.login') }}" data-en="Log in" data-fr="Connexion">Log in</a><a class="button small" href="{{ url_for('auth.register') }}" data-en="Create account" data-fr="Créer un compte">Create account</a>
     {% endif %}
 
   </nav>
@@ -49,7 +49,7 @@
         <a href="{{ url_for('messaging.inbox') }}">✉ <span>Messages</span></a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="mobile-menu-logout">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">↪ <span>Log out</span></button>
+          <button type="submit">↪ <span data-en="Log out" data-fr="Déconnexion">Log out</span></button>
         </form>
       {% else %}
         <a href="{{ url_for('auth.login') }}">◎ <span>Log in</span></a>
@@ -63,8 +63,8 @@
   {% block content %}{% endblock %}
 </main>
 <nav class="mobile-bottom-nav" aria-label="Main navigation">
-  <a class="mobile-nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}" aria-label="Home"><span class="nav-icon" aria-hidden="true">⌂</span><small class="nav-label">Home</small></a>
-  <a class="mobile-nav-link {% if request.endpoint and request.endpoint.startswith('scholarships.') %}active{% endif %}" href="{{ url_for('scholarships.index') }}" aria-label="Scholarships"><span class="nav-icon" aria-hidden="true">✧</span><small class="nav-label">Scholarships</small></a>
+  <a class="mobile-nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}" aria-label="Home"><span class="nav-icon" aria-hidden="true">⌂</span><small class="nav-label" data-en="Home" data-fr="Accueil">Home</small></a>
+  <a class="mobile-nav-link {% if request.endpoint and request.endpoint.startswith('scholarships.') %}active{% endif %}" href="{{ url_for('scholarships.index') }}" aria-label="Scholarships"><span class="nav-icon" aria-hidden="true">✧</span><small class="nav-label" data-en="Scholarships" data-fr="Bourses">Scholarships</small></a>
   {% if current_user.is_authenticated and current_user.role=='institution' %}
     <a class="mobile-nav-link {% if request.endpoint and request.endpoint.startswith('institution.') %}active{% endif %}" href="{{ url_for('institution.dashboard') }}" aria-label="My page"><span class="nav-icon" aria-hidden="true">▦</span><small class="nav-label">My page</small></a>
   {% elif current_user.is_authenticated and current_user.role=='student' %}
