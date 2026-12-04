@@ -2,7 +2,7 @@ import uuid
 from datetime import date, timedelta
 
 from app.extensions import db
-from app.models import User, StudentProfile, InstitutionProfile, Scholarship, Application
+from app.models import User, StudentProfile, InstitutionProfile, Scholarship, Application, SavedScholarship
 
 
 def make_user(role, name, email):
@@ -30,7 +30,13 @@ def scholarship_setup():
         verification_status="approved",
     )
     student_user = make_user("student", "Test Student", "student@example.test")
-    student = StudentProfile(id=str(uuid.uuid4()), user_id=student_user.id)
+    student_user.phone = "+237600000000"
+    student = StudentProfile(
+        id=str(uuid.uuid4()), user_id=student_user.id,
+        country="Cameroon", region="Littoral", city="Douala",
+        current_institution="Test University", education_level="HND",
+        field_of_study="Software Engineering",
+    )
     scholarship = Scholarship(
         id=str(uuid.uuid4()), institution_id=institution.id,
         title="Test Scholarship", slug="test-scholarship",
@@ -300,3 +306,32 @@ def test_non_accepted_student_cannot_view_restricted_institution_post(client, ap
         response = client.get(f"/institutions/{institution.id}")
         assert response.status_code == 200
         assert b"Private accepted scholars update" not in response.data
+
+
+
+def test_incomplete_student_profile_is_redirected_before_applying(client, app):
+    with app.app_context():
+        _, _, student_user, student, scholarship = scholarship_setup()
+        student.city = ""
+        db.session.commit()
+        login_as(client, student_user)
+
+        response = client.post(f"/scholarships/{scholarship.id}/apply", data={"cover_letter": "I am interested."})
+
+        assert response.status_code == 302
+        assert "/student/profile" in response.headers["Location"]
+        assert Application.query.filter_by(scholarship_id=scholarship.id, student_id=student.id).count() == 0
+
+
+def test_student_can_save_and_unsave_scholarship(client, app):
+    with app.app_context():
+        _, _, student_user, student, scholarship = scholarship_setup()
+        login_as(client, student_user)
+
+        saved = client.post(f"/scholarships/{scholarship.id}/save")
+        assert saved.status_code == 302
+        assert SavedScholarship.query.filter_by(student_id=student.id, scholarship_id=scholarship.id).count() == 1
+
+        removed = client.post(f"/scholarships/{scholarship.id}/save")
+        assert removed.status_code == 302
+        assert SavedScholarship.query.filter_by(student_id=student.id, scholarship_id=scholarship.id).count() == 0

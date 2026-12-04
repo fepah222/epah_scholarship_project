@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
+from urllib.parse import urlparse
 
 from ..extensions import db
 from ..models import StudentProfile, Scholarship, Application, SavedScholarship
@@ -51,12 +52,14 @@ def edit_profile():
     if current_user.role != "student" or not student:
         flash("Student profile not found.", "danger")
         return redirect(url_for("home"))
+
     if request.method == "POST":
+        current_user.phone = request.form.get("phone", "").strip() or None
         for field in (
             "country", "region", "city", "biography", "current_institution",
             "education_level", "field_of_study"
         ):
-            setattr(student, field, request.form.get(field, "").strip())
+            setattr(student, field, request.form.get(field, "").strip() or None)
         photo = request.files.get("profile_photo")
         if photo and photo.filename:
             try:
@@ -68,5 +71,10 @@ def edit_profile():
             current_user.profile_photo = new_path
         db.session.commit()
         flash("Profile updated.", "success")
+        next_url = request.args.get("next", "")
+        parsed = urlparse(next_url)
+        if next_url.startswith("/") and not next_url.startswith("//") and not parsed.netloc:
+            return redirect(next_url)
         return redirect(url_for("student.dashboard"))
+
     return render_template("student/profile.html", profile=student)

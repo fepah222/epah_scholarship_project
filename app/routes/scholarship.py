@@ -45,6 +45,19 @@ def public_scholarships_query():
     )
 
 
+def missing_student_profile_fields(profile, user):
+    required = {
+        "Phone number": user.phone,
+        "Country": profile.country,
+        "Region": profile.region,
+        "City": profile.city,
+        "Current institution": profile.current_institution,
+        "Education level": profile.education_level,
+        "Field of study": profile.field_of_study,
+    }
+    return [label for label, value in required.items() if not (value or "").strip()]
+
+
 @bp.get("/")
 def index():
     search = request.args.get("q", "").strip()
@@ -59,16 +72,21 @@ def index():
 def detail(slug):
     scholarship = public_scholarships_query().filter(Scholarship.slug == slug).first_or_404()
     already_applied = False
+    is_saved = False
     if current_user.is_authenticated and current_user.role == "student":
         profile = StudentProfile.query.filter_by(user_id=current_user.id).first()
         if profile:
             already_applied = Application.query.filter_by(
                 scholarship_id=scholarship.id, student_id=profile.id
             ).first() is not None
+            is_saved = SavedScholarship.query.filter_by(
+                scholarship_id=scholarship.id, student_id=profile.id
+            ).first() is not None
     return render_template(
         "scholarships/detail.html",
         scholarship=scholarship,
         already_applied=already_applied,
+        is_saved=is_saved,
         today=date.today(),
     )
 
@@ -139,10 +157,13 @@ def create():
 def apply(scholarship_id):
     if current_user.role != "student":
         abort(403)
-    scholarship = public_scholarships_query().filter(Scholarship.id == scholarship_id).first()
+    scholarship = public_scholarships_query().filter(Scholarship.id == scholarship_id).first_or_404()
     profile = StudentProfile.query.filter_by(user_id=current_user.id).first_or_404()
-    if not scholarship:
-        abort(404)
+
+    missing = missing_student_profile_fields(profile, current_user)
+    if missing:
+        flash("Complete your student profile before applying. Missing: " + ", ".join(missing), "warning")
+        return redirect(url_for("student.edit_profile", next=url_for("scholarships.detail", slug=scholarship.slug)))
 
     today = date.today()
     if scholarship.application_open_date and scholarship.application_open_date > today:
@@ -153,9 +174,7 @@ def apply(scholarship_id):
         flash("This scholarship uses an external application process. Use the institution's application link.", "info")
     elif scholarship.available_positions is not None and Application.query.filter_by(scholarship_id=scholarship.id).count() >= scholarship.available_positions:
         flash("All available positions for this scholarship have been filled.", "warning")
-    elif Application.query.filter_by(
-        scholarship_id=scholarship.id, student_id=profile.id
-    ).first():
+    elif Application.query.filter_by(scholarship_id=scholarship.id, student_id=profile.id).first():
         flash("You have already applied for this scholarship.", "info")
     else:
         application = Application(
@@ -183,20 +202,18 @@ def save(scholarship_id):
     if current_user.role != "student":
         abort(403)
     profile = StudentProfile.query.filter_by(user_id=current_user.id).first_or_404()
-    scholarship = public_scholarships_query().filter_by(id=scholarship_id).first()
-    if not scholarship:
-        abort(404)
+    scholarship = public_scholarships_query().filter_by(id=scholarship_id).first_or_404()
 
     existing = SavedScholarship.query.filter_by(
         student_id=profile.id, scholarship_id=scholarship.id
     ).first()
     if existing:
         db.session.delete(existing)
+        flash("Scholarship removed from your saved list.", "success")
     else:
-        db.session.add(
-            SavedScholarship(
-                id=uid(), student_id=profile.id, scholarship_id=scholarship.id
-            )
-        )
+        db.session.add(SavedScholarship(
+            id=uid(), student_id=profile.id, scholarship_id=scholarship.id
+        ))
+        flash("Scholarship saved to your account.", "success")
     db.session.commit()
-    return redirect(url_for("scholarships.index"))
+    return redirect(url_for("scholarships.detail", slug=scholarship.slug))
