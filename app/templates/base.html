@@ -15,6 +15,7 @@
 <header class="topbar">
   <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">E</span><span>Epah <b>Scholarship</b><small>CONNECT · APPLY · SUCCEED</small></span></a>
   <nav class="desktop-nav">
+    <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
     <a href="{{ url_for('scholarships.index') }}">Scholarships</a>
     {% if current_user.is_authenticated %}
       {% if current_user.role=='student' %}<a href="{{ url_for('student.dashboard') }}">My dashboard</a>
