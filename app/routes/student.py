@@ -21,7 +21,11 @@ def dashboard():
     saved = SavedScholarship.query.filter_by(student_id=student.id).count() if student else 0
     applications = Application.query.filter_by(student_id=student.id).count() if student else 0
     scholarships = (
-        Scholarship.query.join(InstitutionProfile).filter(\n            Scholarship.approval_status="approved",\n            Scholarship.publication_status="published",\n            InstitutionProfile.verification_status="approved",\n        )
+        Scholarship.query.join(InstitutionProfile).filter(
+            Scholarship.approval_status="approved",
+            Scholarship.publication_status="published",
+            InstitutionProfile.verification_status="approved",
+        )
         .order_by(Scholarship.created_at.desc()).all()
     )
     return render_template(
