@@ -512,3 +512,17 @@ html[data-theme=dark] body{background:var(--paper);color:var(--ink)}
 @media(max-width:380px){
   .brand-banner{width:155px;height:47px}
 }
+
+
+/* Final ScholarBoard header fix: logo asset, no back button, no legacy brand text */
+.topbar-start { display:flex; align-items:center; min-width:0; flex:0 1 auto; }
+.topbar-start > .brand { display:flex; align-items:center; min-width:0; text-decoration:none; }
+.brand-banner { display:block; width:clamp(210px,23vw,285px); height:auto; max-height:66px; object-fit:contain; object-position:left center; }
+.back-button { display:none !important; }
+@media (max-width:850px) {
+  .topbar-start { max-width:calc(100% - 112px); flex:1 1 auto; }
+  .brand-banner { width:clamp(155px,35vw,215px); max-height:53px; }
+}
+@media (max-width:380px) {
+  .brand-banner { width:155px; max-height:47px; }
+}
