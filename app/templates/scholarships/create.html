@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="form-wrap wide">
-  <h1>Submit a scholarship</h1>
-  <p class="muted">Provide accurate details. An administrator must approve the scholarship before it appears publicly.</p>
+  <h1>Publish a scholarship</h1>
+  <p class="muted">Only administrator-approved institutions can publish scholarships. Once your institution is verified, your scholarship will be published immediately and visible to visitors.</p>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Scholarship title<input name="title" maxlength="220" required></label>
@@ -24,7 +24,7 @@
     </div>
     <label>External application URL (optional)<input type="url" name="external_application_url" placeholder="https://..."></label>
     <p class="muted">If an external URL is provided, students will be directed to the institution's application process rather than submitting through this platform.</p>
-    <button class="button" type="submit">Submit for review</button>
+    <button class="button" type="submit">Publish scholarship</button>
   </form>
 </div>
 {% endblock %}
