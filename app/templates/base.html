@@ -14,7 +14,7 @@
 <body>
 <header class="topbar">
   <div class="topbar-start">
-  <a class="brand" href="{{ url_for('home') }}" aria-label="ScholarBoard home"><img class="brand-logo" src="{{ url_for('static', filename='images/scholarboard-logo.png') }}" alt="ScholarBoard"></a>
+  <a class="brand" href="{{ url_for('home') }}" aria-label="ScholarBoard home"><img class="brand-banner" src="{{ url_for('static', filename='images/scholarboard-banner.svg') }}" alt="ScholarBoard — Discover, Apply, Fund Your Education"></a>
   </div>
   <nav class="desktop-nav">
     <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>

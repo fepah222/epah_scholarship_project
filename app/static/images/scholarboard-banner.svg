@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+<title id="title">ScholarBoard</title><desc id="desc">Illuminated navy and gold ScholarBoard education platform banner.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071629"/><stop offset=".55" stop-color="#142b46"/><stop offset="1" stop-color="#071629"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".35" stop-color="#e8bd54"/><stop offset=".7" stop-color="#b98124"/><stop offset="1" stop-color="#ffe9a0"/></linearGradient>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="12" y="12" width="1176" height="316" rx="28" fill="url(#bg)" stroke="url(#gold)" stroke-width="5" filter="url(#glow)"/>
+<rect x="25" y="25" width="1150" height="290" rx="20" fill="none" stroke="#d9b65e" stroke-opacity=".42" stroke-width="1.5"/>
+<g transform="translate(72 64)">
+ <path d="M90 6 162 34 90 62 18 34Z" fill="url(#gold)" stroke="#fff0b6" stroke-width="2"/>
+ <path d="M40 48v49c29 23 71 23 100 0V48L90 67Z" fill="#e3bd5e" stroke="#fff0b6" stroke-width="2"/>
+ <path d="M65 86h50l-7 35H72Z" fill="#f5d77e"/>
+ <path d="M18 34v48m144-48v48" stroke="#f5d77e" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="18" cy="88" r="7" fill="#f5d77e"/><circle cx="162" cy="88" r="7" fill="#f5d77e"/>
+ <path d="M90 132c-28-17-48-16-65-7 6 28 27 46 65 58 38-12 59-30 65-58-17-9-37-10-65 7Z" fill="none" stroke="url(#gold)" stroke-width="4"/>
+ <path d="M90 132v51" stroke="#f4d783" stroke-width="2"/>
+</g>
+<g font-family="Manrope,Arial,sans-serif">
+ <text x="280" y="157" font-size="92" font-weight="800" letter-spacing="1.5" fill="#fff">SCHOLAR<tspan fill="url(#gold)" filter="url(#glow)">BOARD</tspan></text>
+ <path d="M285 184h760" stroke="url(#gold)" stroke-width="3" filter="url(#glow)"/>
+ <text x="290" y="236" font-size="28" font-weight="700" letter-spacing="7" fill="#f5e5b5">DISCOVER  •  APPLY  •  FUND YOUR EDUCATION</text>
+</g>
+</svg>

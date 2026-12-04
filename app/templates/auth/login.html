@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}{% if admin_login %}Administrator sign in{% else %}Log in{% endif %} | Epah Scholarship{% endblock %}
+{% block title %}{% if admin_login %}Administrator sign in{% else %}Log in{% endif %} | ScholarBoard{% endblock %}
 {% block content %}
 <div class="form-wrap">
   <p class="eyebrow">{% if admin_login %}ADMINISTRATOR ACCESS{% else %}WELCOME BACK{% endif %}</p>
-  <h1>{% if admin_login %}Administrator sign in{% else %}Log in to Epah Scholarship{% endif %}</h1>
+  <h1>{% if admin_login %}Administrator sign in{% else %}Log in to ScholarBoard{% endif %}</h1>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Email address<input type="email" name="email" required autocomplete="username"></label>
