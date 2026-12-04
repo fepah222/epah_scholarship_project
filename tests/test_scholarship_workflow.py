@@ -335,3 +335,58 @@ def test_student_can_save_and_unsave_scholarship(client, app):
         removed = client.post(f"/scholarships/{scholarship.id}/save")
         assert removed.status_code == 302
         assert SavedScholarship.query.filter_by(student_id=student.id, scholarship_id=scholarship.id).count() == 0
+
+
+def test_scholarship_requires_admin_approval_and_records_audit_action(client, app):
+    from app.models import AdminAction
+
+    with app.app_context():
+        institution_user, institution, _, _, _ = scholarship_setup()
+        scholarship = Scholarship(
+            id=str(uuid.uuid4()), institution_id=institution.id,
+            title="Pending Award", slug="pending-award",
+            description="Awaiting administrator review.",
+            approval_status="pending", publication_status="draft",
+        )
+        admin = make_user("admin", "Site Administrator", "audit-admin@example.test")
+        admin.set_password("AdminPassword123!")
+        db.session.add(scholarship)
+        db.session.commit()
+        login_as(client, admin)
+
+        response = client.post(
+            f"/admin/scholarships/{scholarship.id}/review",
+            data={"status": "approved", "reason": "Eligibility checked."},
+        )
+
+        assert response.status_code == 302
+        assert scholarship.approval_status == "approved"
+        assert scholarship.publication_status == "published"
+        action = AdminAction.query.filter_by(
+            target_entity_id=scholarship.id, action_type="scholarship_approved"
+        ).one()
+        assert action.admin_id == admin.id
+
+
+def test_student_dashboard_hides_scholarships_from_unverified_institutions(client, app):
+    with app.app_context():
+        _, _, student_user, _, _ = scholarship_setup()
+        pending_user = make_user("institution", "Pending School", "pending-school@example.test")
+        pending = InstitutionProfile(
+            id=str(uuid.uuid4()), user_id=pending_user.id,
+            institution_name="Pending School", verification_status="pending",
+        )
+        hidden = Scholarship(
+            id=str(uuid.uuid4()), institution_id=pending.id,
+            title="Unverified Award", slug="unverified-award",
+            description="Must not appear on the student dashboard.",
+            approval_status="approved", publication_status="published",
+        )
+        db.session.add_all([pending, hidden])
+        db.session.commit()
+        login_as(client, student_user)
+
+        response = client.get("/student/dashboard")
+
+        assert response.status_code == 200
+        assert b"Unverified Award" not in response.data
