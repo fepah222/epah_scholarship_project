@@ -135,16 +135,19 @@ def login():
         if user:
             login_user(user,remember=bool(request.form.get("remember")))
             return redirect(url_for({"admin":"admin.dashboard","institution":"institution.dashboard","student":"student.dashboard"}.get(user.role,"home")))
-        flash("Invalid credentials, unverified email, or inactive account.","danger")
+        flash("We could not sign you in. Check your email and password, and make sure your email is verified and your account is active. Your account and data have not been deleted.","danger")
     return render_template("auth/login.html",admin_login=False)
 @bp.route("/admin-login",methods=["GET","POST"])
 def admin_login():
     if current_user.is_authenticated and current_user.role=="admin": return redirect(url_for("admin.dashboard"))
     if request.method=="POST":
-        user=authenticate(request.form.get("email",""),request.form.get("password",""))
-        if user and user.role=="admin": login_user(user,remember=bool(request.form.get("remember"))); return redirect(url_for("admin.dashboard"))
-        if user: logout_user()
-        flash("Invalid administrator credentials or inactive administrator account.","danger")
+        email=request.form.get("email","").strip().lower()
+        candidate=User.query.filter_by(email=email,role="admin").first()
+        user=authenticate(email,request.form.get("password","")) if candidate else None
+        if user and user.role=="admin":
+            login_user(user,remember=bool(request.form.get("remember")))
+            return redirect(url_for("admin.dashboard"))
+        flash("Invalid administrator email or password, or the account is not active and verified. No account or data has been deleted.","danger")
     return render_template("auth/login.html",admin_login=True)
 @bp.post("/logout")
 def logout(): logout_user(); return redirect(url_for("home"))
