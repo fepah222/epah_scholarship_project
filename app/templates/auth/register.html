@@ -13,7 +13,9 @@
         <option value="institution">Institution / School</option>
       </select>
     </label>
-    <label id="accountNameLabel" for="accountName">Student name</label>\n    <input id="accountName" name="full_name" required maxlength="140" autocomplete="name" placeholder="Enter your full name">
+    <label id="accountNameLabel" for="accountName">Student Name
+      <input id="accountName" name="full_name" required maxlength="140" autocomplete="name" placeholder="Enter your full name">
+    </label>
     <div id="institutionImageFields" hidden>
       <p class="muted">School images (optional)</p>
       <label>School logo (JPG, PNG or WEBP, maximum 8 MB)
@@ -55,8 +57,13 @@ document.querySelectorAll('[data-password-toggle]').forEach(function(button){
 });
 const roleSelect=document.querySelector('select[name="role"]');
 const institutionImageFields=document.getElementById('institutionImageFields');
+const accountNameLabel=document.getElementById('accountNameLabel');
+const accountNameInput=document.getElementById('accountName');
 function updateInstitutionFields(){
   const isInstitution=roleSelect.value==='institution';
+  accountNameLabel.firstChild.textContent=isInstitution?'School / Institution Name\n      ':'Student Name\n      ';
+  accountNameInput.placeholder=isInstitution?'Enter your school or institution name':'Enter your full name';
+  accountNameInput.autocomplete=isInstitution?'organization':'name';
   institutionImageFields.hidden=!isInstitution;
   institutionImageFields.querySelectorAll('input[type="file"]').forEach(function(input){
     input.disabled=!isInstitution;
