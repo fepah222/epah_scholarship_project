@@ -300,3 +300,65 @@ def test_non_accepted_student_cannot_view_restricted_institution_post(client, ap
         response = client.get(f"/institutions/{institution.id}")
         assert response.status_code == 200
         assert b"Private accepted scholars update" not in response.data
+
+
+def test_guests_cannot_react_to_institution_posts(client, app):
+    from app.models import Post
+
+    with app.app_context():
+        _, institution, _, _, _ = scholarship_setup()
+        post = Post(
+            id=str(uuid.uuid4()), institution_id=institution.id,
+            content="Public announcement", visibility="public",
+            publication_status="published",
+        )
+        db.session.add(post)
+        db.session.commit()
+
+        response = client.post(f"/social/posts/{post.id}/react", data={"reaction_type": "like"})
+        assert response.status_code == 302
+        assert "/auth/login" in response.location
+
+
+def test_guests_cannot_comment_on_institution_posts(client, app):
+    from app.models import Post
+
+    with app.app_context():
+        _, institution, _, _, _ = scholarship_setup()
+        post = Post(
+            id=str(uuid.uuid4()), institution_id=institution.id,
+            content="Public announcement", visibility="public",
+            publication_status="published",
+        )
+        db.session.add(post)
+        db.session.commit()
+
+        response = client.post(f"/social/posts/{post.id}/comments", data={"comment_text": "Nice update"})
+        assert response.status_code == 302
+        assert "/auth/login" in response.location
+
+
+def test_student_dashboard_hides_scholarships_from_unverified_institutions(client, app):
+    with app.app_context():
+        _, _, student_user, _, _ = scholarship_setup()
+        pending_user = make_user("institution", "Unverified Institution", "unverified@example.test")
+        pending_institution = InstitutionProfile(
+            id=str(uuid.uuid4()), user_id=pending_user.id,
+            institution_name="Unverified Institution",
+            verification_status="pending",
+        )
+        hidden = Scholarship(
+            id=str(uuid.uuid4()), institution_id=pending_institution.id,
+            title="Hidden Until Institution Approval", slug="hidden-until-institution-approval",
+            description="This must not be visible to students.",
+            approval_status="approved", publication_status="published",
+        )
+        db.session.add_all([pending_institution, hidden])
+        db.session.commit()
+        login_as(client, student_user)
+
+        response = client.get("/student/dashboard")
+
+        assert response.status_code == 200
+        assert b"Test Scholarship" in response.data
+        assert b"Hidden Until Institution Approval" not in response.data
