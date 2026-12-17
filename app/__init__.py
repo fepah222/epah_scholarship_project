@@ -138,14 +138,18 @@ def create_app(config_class=Config):
     with app.app_context():
         db.create_all()
 
-        # Provision the designated administrator from private hosting configuration.
-        # Administrator authentication uses SCHOLARBOARD_ADMIN_PIN in the private environment.
-        admin_email = os.getenv("SCHOLARBOARD_ADMIN_EMAIL", "").strip().lower()
-        if admin_email:
-            import uuid
-            from werkzeug.security import generate_password_hash
-            from .models import User
+        # Maintain exactly one administrator. The configured email is the
+        # canonical account; without it, retain the oldest existing admin.
+        # Other former admins are disabled and demoted, not deleted, so their
+        # user records and historical audit references remain intact.
+        import uuid
+        from werkzeug.security import generate_password_hash
+        from .models import User
 
+        admin_email = os.getenv("SCHOLARBOARD_ADMIN_EMAIL", "").strip().lower()
+        admin_user = None
+
+        if admin_email:
             admin_user = User.query.filter_by(email=admin_email).first()
             if admin_user is None:
                 admin_user = User(
@@ -158,14 +162,33 @@ def create_app(config_class=Config):
                     email_verified=True,
                 )
                 db.session.add(admin_user)
-                db.session.commit()
-            elif admin_user.role == "admin":
+                db.session.flush()
+            elif admin_user.role != "admin":
+                app.logger.error(
+                    "Single-admin setup skipped: SCHOLARBOARD_ADMIN_EMAIL belongs to a non-admin account."
+                )
+                admin_user = None
+            else:
                 admin_user.account_status = "active"
                 admin_user.email_verified = True
-                db.session.commit()
+        else:
+            admin_user = User.query.filter_by(role="admin").order_by(User.created_at.asc()).first()
+            if admin_user:
+                admin_user.account_status = "active"
+                admin_user.email_verified = True
             else:
                 app.logger.error(
-                    "Administrator bootstrap skipped: configured email belongs to a non-admin account."
+                    "No administrator exists. Set SCHOLARBOARD_ADMIN_EMAIL to provision the single admin account."
                 )
+
+        if admin_user:
+            former_admins = User.query.filter(
+                User.role == "admin",
+                User.id != admin_user.id,
+            ).all()
+            for former_admin in former_admins:
+                former_admin.role = "former_admin"
+                former_admin.account_status = "inactive"
+            db.session.commit()
 
     return app
