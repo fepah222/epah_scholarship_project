@@ -36,3 +36,11 @@ class UserSettings(db.Model):
 class AdminInvitation(db.Model):
     __tablename__ = "admin_invitations"
     id=db.Column(db.String(36), primary_key=True); email=db.Column(db.String(255), nullable=False, index=True); token_hash=db.Column(db.String(255), nullable=False); invited_by=db.Column(db.String(36), db.ForeignKey('users.id')); expires_at=db.Column(db.DateTime(timezone=True), nullable=False); accepted_at=db.Column(db.DateTime(timezone=True)); created_at=db.Column(db.DateTime(timezone=True), default=now)
+
+
+class AdminLoginAttempt(db.Model):
+    """Persistent throttling state for administrator PIN authentication."""
+    __tablename__ = "admin_login_attempts"
+    id = db.Column(db.String(64), primary_key=True)
+    failed_attempts = db.Column(db.Integer, nullable=False, default=0)
+    locked_until = db.Column(db.Float, nullable=False, default=0)

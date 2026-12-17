@@ -15,9 +15,15 @@
     <form method="post" class="auth-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="loginEmail">Email address<input id="loginEmail" type="email" name="email" required autocomplete="username" placeholder="you@example.com"></label>
+      {% if admin_login %}
+      <label for="adminPin">Administrator PIN
+        <input id="adminPin" type="password" name="pin" required inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" autocomplete="one-time-code" placeholder="Enter your PIN">
+      </label>
+      {% else %}
       <label for="loginPassword">Password
         <span class="password-field"><input id="loginPassword" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password"><button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false">Show</button></span>
       </label>
+      {% endif %}
       <label class="check auth-remember"><input type="checkbox" name="remember"> Remember me</label>
       <button class="button full auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
     </form>

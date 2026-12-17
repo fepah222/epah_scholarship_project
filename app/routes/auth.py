@@ -1,11 +1,14 @@
-import re
+import hashlib
+import hmac
+import os
+import time
 import uuid
 from datetime import datetime, timezone
 
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, logout_user, current_user
 from ..extensions import db
-from ..models import User, StudentProfile, InstitutionProfile, UserSettings
+from ..models import User, StudentProfile, InstitutionProfile, UserSettings, AdminLoginAttempt
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 
@@ -16,11 +19,16 @@ def uid():
 
 def authenticate(email, password):
     user = User.query.filter_by(email=email.strip().lower()).first()
-    if user and user.check_password(password) and user.account_status == "active":
+    if user and user.role != "admin" and user.check_password(password) and user.account_status == "active":
         user.last_login_at = datetime.now(timezone.utc)
         db.session.commit()
         return user
     return None
+
+
+def _admin_attempt_key(email):
+    remote = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown")
+    return hashlib.sha256(f"{email.strip().lower()}|{remote}".encode("utf-8")).hexdigest()
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -33,6 +41,7 @@ def register():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
+        import re
         valid_email = re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) is not None
 
         if role not in ("student", "institution"):
@@ -74,7 +83,6 @@ def login():
         if user:
             login_user(user, remember=bool(request.form.get("remember")))
             endpoint = {
-                "admin": "admin.dashboard",
                 "institution": "institution.dashboard",
                 "student": "student.dashboard",
             }.get(user.role, "home")
@@ -87,14 +95,45 @@ def login():
 def admin_login():
     if current_user.is_authenticated and current_user.role == "admin":
         return redirect(url_for("admin.dashboard"))
+
     if request.method == "POST":
-        user = authenticate(request.form.get("email", ""), request.form.get("password", ""))
-        if user and user.role == "admin":
-            login_user(user, remember=bool(request.form.get("remember")))
-            return redirect(url_for("admin.dashboard"))
-        if user:
-            logout_user()
-        flash("Invalid administrator credentials or inactive administrator account.", "danger")
+        email = request.form.get("email", "").strip().lower()
+        pin = request.form.get("pin", "")
+        expected_email = os.getenv("SCHOLARBOARD_ADMIN_EMAIL", "").strip().lower()
+        expected_pin = os.getenv("SCHOLARBOARD_ADMIN_PIN", "")
+        attempt_key = _admin_attempt_key(email)
+        now = time.time()
+        attempt = db.session.get(AdminLoginAttempt, attempt_key)
+
+        if attempt and attempt.locked_until > now:
+            flash("Too many failed attempts. Please try again later.", "danger")
+        else:
+            user = User.query.filter_by(email=email, role="admin").first()
+            valid = (
+                bool(expected_email and expected_pin)
+                and hmac.compare_digest(email, expected_email)
+                and hmac.compare_digest(pin, expected_pin)
+                and user is not None
+                and user.account_status == "active"
+            )
+            if valid:
+                if attempt:
+                    db.session.delete(attempt)
+                user.last_login_at = datetime.now(timezone.utc)
+                db.session.commit()
+                login_user(user, remember=bool(request.form.get("remember")))
+                return redirect(url_for("admin.dashboard"))
+
+            if attempt is None:
+                attempt = AdminLoginAttempt(id=attempt_key, failed_attempts=0, locked_until=0)
+                db.session.add(attempt)
+            attempt.failed_attempts += 1
+            if attempt.failed_attempts >= 5:
+                attempt.failed_attempts = 0
+                attempt.locked_until = now + 900
+            db.session.commit()
+            flash("Invalid administrator email or PIN.", "danger")
+
     return render_template("auth/login.html", admin_login=True)
 
 
