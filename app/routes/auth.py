@@ -100,27 +100,33 @@ def admin_login():
         pin = request.form.get("pin", "")
         expected_email = os.getenv("SCHOLARBOARD_ADMIN_EMAIL", "").strip().lower()
         expected_pin = os.getenv("SCHOLARBOARD_ADMIN_PIN", "")
-        email = expected_email
-        attempt_key = _admin_attempt_key(email)
+
+        # The PIN page intentionally does not ask for an email. If an email is
+        # configured, use that exact administrator; otherwise use the first
+        # active administrator already provisioned in the database.
+        admin_query = User.query.filter_by(role="admin", account_status="active")
+        if expected_email:
+            admin_user = admin_query.filter_by(email=expected_email).first()
+        else:
+            admin_user = admin_query.order_by(User.created_at.asc()).first()
+
+        attempt_identity = admin_user.email if admin_user else (expected_email or "unconfigured-admin")
+        attempt_key = _admin_attempt_key(attempt_identity)
         now = time.time()
         attempt = db.session.get(AdminLoginAttempt, attempt_key)
 
         if attempt and attempt.locked_until > now:
             flash("Too many failed attempts. Please try again later.", "danger")
+        elif not expected_pin or admin_user is None:
+            flash("Administrator access is not configured. Contact the platform administrator.", "danger")
         else:
-            user = User.query.filter_by(email=email, role="admin").first()
-            valid = (
-                bool(expected_email and expected_pin)
-                and hmac.compare_digest(pin, expected_pin)
-                and user is not None
-                and user.account_status == "active"
-            )
+            valid = hmac.compare_digest(pin, expected_pin)
             if valid:
                 if attempt:
                     db.session.delete(attempt)
-                user.last_login_at = datetime.now(timezone.utc)
+                admin_user.last_login_at = datetime.now(timezone.utc)
                 db.session.commit()
-                login_user(user, remember=bool(request.form.get("remember")))
+                login_user(admin_user, remember=bool(request.form.get("remember")))
                 return redirect(url_for("admin.dashboard"))
 
             if attempt is None:
@@ -131,7 +137,7 @@ def admin_login():
                 attempt.failed_attempts = 0
                 attempt.locked_until = now + 900
             db.session.commit()
-            flash("Invalid administrator email or PIN.", "danger")
+            flash("Incorrect administrator PIN.", "danger")
 
     return render_template("auth/login.html", admin_login=True)
 

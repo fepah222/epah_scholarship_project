@@ -4,7 +4,7 @@ from app.extensions import db
 def test_all_documented_tables_are_registered(app):
     expected = {
         "users", "email_verification_tokens", "password_reset_tokens", "user_settings",
-        "admin_invitations", "student_profiles", "student_qualifications",
+        "admin_invitations", "admin_login_attempts", "student_profiles", "student_qualifications",
         "institution_profiles", "institution_documents", "media_albums",
         "institution_media", "posts", "post_media", "post_reactions", "post_comments",
         "institution_follows", "conversations", "conversation_participants", "messages",
