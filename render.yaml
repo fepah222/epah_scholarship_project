@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: epah-scholarship
+    runtime: python
+    plan: free
+    branch: feature/scholarship-workflow
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 1 --threads 100 --bind 0.0.0.0:$PORT run:app
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: UPLOAD_MAX_MB
+        value: "8"
