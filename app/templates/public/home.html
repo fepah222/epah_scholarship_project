@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}Epah Scholarship | Discover opportunities. Build your future.{% endblock %}
+{% block title %}ScholarBoard | Discover opportunities. Build your future.{% endblock %}
 {% block content %}
 <section class="editorial-hero campus-hero" aria-label="Discover scholarships and institutions">
   <div class="campus-hero-copy">
-    <span class="editorial-brandline"><span class="brand-spark">✦</span> EPAH SCHOLARSHIP</span>
+    <span class="editorial-brandline"><span class="brand-spark">✦</span> SCHOLARBOARD</span>
     <h1>Discover<br>Scholarships.<br><em>Build Your Future.</em></h1>
     <span class="gold-rule"></span>
     <p>Explore verified scholarship opportunities and connect with trusted schools in Cameroon and around the world.</p>
@@ -43,7 +43,7 @@
       <article class="scholarship-card">
         <div class="scholarship-photo">
           {% if s.institution.cover_photo_path %}<img src="{{ url_for('media_file', filename=s.institution.cover_photo_path) }}" alt="{{ s.institution.institution_name }} campus" loading="lazy">
-          {% else %}<img src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=82" alt="University campus building" loading="lazy">{% endif %}
+          {% else %}<div class="scholarship-photo-placeholder" role="img" aria-label="No institution cover image uploaded"><span>Institution image not added</span></div>{% endif %}
           <span class="photo-label">{{ s.funding_type or 'Scholarship' }}</span>
         </div>
         <div class="scholarship-content">
@@ -69,7 +69,7 @@
       <a class="institution-card" href="{{ url_for('institution.public_profile',profile_id=i.id) }}">
         <div class="institution-cover">
           {% if i.cover_photo_path %}<img src="{{ url_for('media_file', filename=i.cover_photo_path) }}" alt="{{ i.institution_name }} campus" loading="lazy">
-          {% else %}<img src="https://images.unsplash.com/photo-1564981797816-1043664bf78d?auto=format&fit=crop&w=800&q=82" alt="University campus" loading="lazy">{% endif %}
+          {% else %}<div class="institution-cover-placeholder" role="img" aria-label="No institution cover image uploaded"><span>Cover image not added</span></div>{% endif %}
           <span class="institution-open">View profile ↗</span>
         </div>
         <div class="institution-info">

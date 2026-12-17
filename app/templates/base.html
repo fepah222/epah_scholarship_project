@@ -2,9 +2,9 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#075b43">
-  <meta name="description" content="Discover verified scholarships and connect with trusted educational institutions across Cameroon and beyond.">
-  <title>{% block title %}Epah Scholarship{% endblock %}</title>
+  <meta name="theme-color" content="#14243A">
+  <meta name="description" content="ScholarBoard helps students discover scholarships and connect with verified educational institutions.">
+  <title>{% block title %}ScholarBoard{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -13,27 +13,30 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">E</span><span>Epah <b>Scholarship</b><small>CONNECT · APPLY · SUCCEED</small></span></a>
+  <div class="topbar-start">
+  <a class="brand" href="{{ url_for('home') }}" aria-label="ScholarBoard home"><img class="brand-banner" src="{{ url_for('static', filename='images/scholarboard-banner.svg') }}" alt="ScholarBoard" width="285" height="81" loading="eager" decoding="async"></a>
+  </div>
   <nav class="desktop-nav">
-    <a href="{{ url_for('scholarships.index') }}">Scholarships</a>
+    <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
+    <a href="{{ url_for('scholarships.index') }}" data-en="Scholarships" data-fr="Bourses">Scholarships</a>
     {% if current_user.is_authenticated %}
-      {% if current_user.role=='student' %}<a href="{{ url_for('student.dashboard') }}">My dashboard</a>
-      {% elif current_user.role=='institution' %}<a href="{{ url_for('institution.dashboard') }}">Institution</a>
-      {% elif current_user.role=='admin' %}<a href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
-      <a href="{{ url_for('messaging.inbox') }}">Messages</a>
+      {% if current_user.role=='student' %}<a href="{{ url_for('student.dashboard') }}" data-en="My dashboard" data-fr="Mon tableau de bord">My dashboard</a>
+      {% elif current_user.role=='institution' %}<a href="{{ url_for('institution.dashboard') }}" data-en="Institution" data-fr="Établissement">Institution</a>
+      {% elif current_user.role=='admin' %}<a href="{{ url_for('admin.dashboard') }}" data-en="Admin" data-fr="Administration">Admin</a>{% endif %}
+      <a href="{{ url_for('messaging.inbox') }}" data-en="Messages" data-fr="Messages">Messages</a>
       <form method="post" action="{{ url_for('auth.logout') }}" class="nav-logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-link">Log out</button></form>
     {% else %}
-      <a href="{{ url_for('auth.login') }}">Log in</a><a class="button small" href="{{ url_for('auth.register') }}">Create account</a>
+      <a href="{{ url_for('auth.login') }}" data-en="Log in" data-fr="Connexion">Log in</a><a class="button small" href="{{ url_for('auth.register') }}" data-en="Create account" data-fr="Créer un compte">Create account</a>
     {% endif %}
-    <button class="theme-toggle" data-theme-toggle aria-label="Switch colour theme" title="Switch light/dark mode">☼</button>
+
   </nav>
-  <button class="theme-toggle mobile-theme-toggle" data-theme-toggle aria-label="Switch colour theme">☼</button>
+  <label class="language-switch" aria-label="Choose language"><span>Language</span><select data-language-switch><option value="en">EN</option><option value="fr">FR</option></select></label>
   <details class="mobile-menu">
     <summary aria-label="Open website menu"><span class="menu-bars" aria-hidden="true">☰</span><span>Menu</span></summary>
     <div class="mobile-menu-panel">
-      <p class="mobile-menu-heading">Explore Epah Scholarship</p>
-      <a href="{{ url_for('home') }}">⌂ <span>Home</span></a>
-      <a href="{{ url_for('scholarships.index') }}">✧ <span>Scholarships</span></a>
+      <p class="mobile-menu-heading">Explore ScholarBoard</p>
+      <a href="{{ url_for('home') }}">⌂ <span data-en="Home" data-fr="Accueil">Home</span></a>
+      <a href="{{ url_for('scholarships.index') }}">✧ <span data-en="Scholarships" data-fr="Bourses">Scholarships</span></a>
       {% if current_user.is_authenticated %}
         {% if current_user.role == 'student' %}
           <a href="{{ url_for('student.dashboard') }}">▣ <span>My dashboard</span></a>
@@ -45,7 +48,7 @@
         <a href="{{ url_for('messaging.inbox') }}">✉ <span>Messages</span></a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="mobile-menu-logout">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">↪ <span>Log out</span></button>
+          <button type="submit">↪ <span data-en="Log out" data-fr="Déconnexion">Log out</span></button>
         </form>
       {% else %}
         <a href="{{ url_for('auth.login') }}">◎ <span>Log in</span></a>
@@ -59,8 +62,8 @@
   {% block content %}{% endblock %}
 </main>
 <nav class="mobile-bottom-nav" aria-label="Main navigation">
-  <a class="mobile-nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}" aria-label="Home"><span class="nav-icon" aria-hidden="true">⌂</span><small class="nav-label">Home</small></a>
-  <a class="mobile-nav-link {% if request.endpoint and request.endpoint.startswith('scholarships.') %}active{% endif %}" href="{{ url_for('scholarships.index') }}" aria-label="Scholarships"><span class="nav-icon" aria-hidden="true">✧</span><small class="nav-label">Scholarships</small></a>
+  <a class="mobile-nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}" aria-label="Home"><span class="nav-icon" aria-hidden="true">⌂</span><small class="nav-label" data-en="Home" data-fr="Accueil">Home</small></a>
+  <a class="mobile-nav-link {% if request.endpoint and request.endpoint.startswith('scholarships.') %}active{% endif %}" href="{{ url_for('scholarships.index') }}" aria-label="Scholarships"><span class="nav-icon" aria-hidden="true">✧</span><small class="nav-label" data-en="Scholarships" data-fr="Bourses">Scholarships</small></a>
   {% if current_user.is_authenticated and current_user.role=='institution' %}
     <a class="mobile-nav-link {% if request.endpoint and request.endpoint.startswith('institution.') %}active{% endif %}" href="{{ url_for('institution.dashboard') }}" aria-label="My page"><span class="nav-icon" aria-hidden="true">▦</span><small class="nav-label">My page</small></a>
   {% elif current_user.is_authenticated and current_user.role=='student' %}
@@ -76,6 +79,6 @@
     <a class="mobile-nav-link {% if request.endpoint and request.endpoint.startswith('auth.login') %}active{% endif %}" href="{{ url_for('auth.login') }}" aria-label="Log in"><span class="nav-icon" aria-hidden="true">◎</span><small class="nav-label">Log in</small></a>
   {% endif %}
 </nav>
-<footer class="footer">Epah Scholarship <span>·</span> Connecting ambition with opportunity</footer>
+<footer class="footer">ScholarBoard <span>·</span> Discover · Apply · Fund your education</footer>
 </body>
 </html>

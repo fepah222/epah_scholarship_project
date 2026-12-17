@@ -1,8 +1,9 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
+from urllib.parse import urlparse
 
 from ..extensions import db
-from ..models import StudentProfile, Scholarship, Application, SavedScholarship
+from ..models import StudentProfile, InstitutionProfile, Scholarship, Application, SavedScholarship
 from ..uploads import save_public_image, remove_public_image
 
 bp = Blueprint("student", __name__, url_prefix="/student")
@@ -21,8 +22,11 @@ def dashboard():
     saved = SavedScholarship.query.filter_by(student_id=student.id).count() if student else 0
     applications = Application.query.filter_by(student_id=student.id).count() if student else 0
     scholarships = (
-        Scholarship.query.filter_by(approval_status="approved", publication_status="published")
-        .order_by(Scholarship.created_at.desc()).all()
+        Scholarship.query.join(InstitutionProfile).filter(
+            Scholarship.approval_status == "approved",
+            Scholarship.publication_status == "published",
+            InstitutionProfile.verification_status == "approved",
+        ).order_by(Scholarship.created_at.desc()).all()
     )
     return render_template(
         "student/dashboard.html", profile=student, scholarships=scholarships,
@@ -51,12 +55,14 @@ def edit_profile():
     if current_user.role != "student" or not student:
         flash("Student profile not found.", "danger")
         return redirect(url_for("home"))
+
     if request.method == "POST":
+        current_user.phone = request.form.get("phone", "").strip() or None
         for field in (
             "country", "region", "city", "biography", "current_institution",
             "education_level", "field_of_study"
         ):
-            setattr(student, field, request.form.get(field, "").strip())
+            setattr(student, field, request.form.get(field, "").strip() or None)
         photo = request.files.get("profile_photo")
         if photo and photo.filename:
             try:
@@ -68,5 +74,10 @@ def edit_profile():
             current_user.profile_photo = new_path
         db.session.commit()
         flash("Profile updated.", "success")
+        next_url = request.args.get("next", "")
+        parsed = urlparse(next_url)
+        if next_url.startswith("/") and not next_url.startswith("//") and not parsed.netloc:
+            return redirect(next_url)
         return redirect(url_for("student.dashboard"))
+
     return render_template("student/profile.html", profile=student)
