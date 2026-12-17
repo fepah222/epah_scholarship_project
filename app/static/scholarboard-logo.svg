@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 150" role="img" aria-labelledby="title desc">
+<title id="title">Scholarboard</title><desc id="desc">Scholarboard logo with an open book and rising star.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08734f"/><stop offset="1" stop-color="#064b38"/></linearGradient></defs>
+<rect x="5" y="7" width="136" height="136" rx="34" fill="url(#g)"/>
+<path d="M31 47c21-9 39-6 56 7 17-13 35-16 56-7v57c-21-8-39-5-56 8-17-13-35-16-56-8z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M87 54v57" stroke="#e4b83f" stroke-width="6" stroke-linecap="round"/>
+<path d="M111 22l7 14 15 2-11 10 3 15-14-8-13 8 3-15-11-10 15-2z" fill="#e4b83f"/>
+<text x="165" y="91" font-family="Manrope,Arial,sans-serif" font-size="65" font-weight="800" letter-spacing="-2" fill="#17241e">Scholar<tspan fill="#08734f">board</tspan></text>
+<path d="M168 111h414" stroke="#e4b83f" stroke-width="4" stroke-linecap="round"/>
+</svg>
