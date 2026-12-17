@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from flask import Flask, render_template, send_from_directory
@@ -136,5 +137,32 @@ def create_app(config_class=Config):
 
     with app.app_context():
         db.create_all()
+
+        # Optional one-time administrator bootstrap from private hosting variables.
+        # The password is never stored in source control and existing accounts are preserved.
+        admin_email = os.getenv("SCHOLARBOARD_ADMIN_EMAIL", "").strip().lower()
+        admin_password = os.getenv("SCHOLARBOARD_ADMIN_PASSWORD", "")
+        if admin_email and admin_password:
+            from werkzeug.security import generate_password_hash
+            from .models import User
+            import uuid
+
+            admin_user = User.query.filter_by(email=admin_email).first()
+            if admin_user is None:
+                admin_user = User(
+                    id=str(uuid.uuid4()),
+                    full_name="Scholarboard Administrator",
+                    email=admin_email,
+                    password_hash=generate_password_hash(admin_password),
+                    role="admin",
+                    account_status="active",
+                    email_verified=True,
+                )
+                db.session.add(admin_user)
+                db.session.commit()
+            elif admin_user.role != "admin":
+                app.logger.error(
+                    "Administrator bootstrap skipped: configured email belongs to a non-admin account."
+                )
 
     return app
