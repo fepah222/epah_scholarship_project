@@ -1,4 +1,4 @@
-from .user import User, EmailVerificationToken, PasswordResetToken, UserSettings, AdminInvitation
+from .user import User, EmailVerificationToken, PasswordResetToken, UserSettings, AdminInvitation, AdminLoginAttempt
 from .profiles import StudentProfile, StudentQualification, InstitutionProfile, InstitutionDocument
 from .social import MediaAlbum, InstitutionMedia, Post, PostMedia, PostReaction, PostComment, InstitutionFollow
 from .messaging import Conversation, ConversationParticipant, Message, MessageReceipt
