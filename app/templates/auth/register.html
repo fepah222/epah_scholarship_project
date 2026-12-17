@@ -1,43 +1,65 @@
 {% extends 'base.html' %}
-{% block title %}Create account | Epah Scholarship{% endblock %}
+{% block title %}Create account | Scholarboard{% endblock %}
 {% block content %}
-<div class="form-wrap">
-  <p class="eyebrow">JOIN THE COMMUNITY</p>
-  <h1>Create your account</h1>
-  <p class="muted">Register as a student or an institution.</p>
-  <form method="post" id="registrationForm">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label>Account type
-      <select name="role" required>
-        <option value="student">Student</option>
-        <option value="institution">Institution / School</option>
-      </select>
-    </label>
-    <label>Full name / institution name<input name="full_name" required maxlength="140" autocomplete="name"></label>
-    <label>Email address<input type="email" name="email" required maxlength="255" autocomplete="email"></label>
-    <label>Password
-      <span class="password-field">
-        <input id="registerPassword" type="password" name="password" minlength="12" required autocomplete="new-password">
-        <button class="password-toggle" type="button" data-password-toggle="registerPassword" aria-label="Show password" aria-pressed="false">Show</button>
-      </span>
-      <span class="password-hint" id="passwordStrength">Use at least 12 characters with a mix of letters, numbers and symbols.</span>
-    </label>
-    <label>Confirm password
-      <span class="password-field">
-        <input id="confirmPassword" type="password" name="confirm_password" minlength="12" required autocomplete="new-password">
-        <button class="password-toggle" type="button" data-password-toggle="confirmPassword" aria-label="Show password" aria-pressed="false">Show</button>
-      </span>
-    </label>
-    <button class="button full" type="submit">Create account</button>
-  </form>
-  <p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
-</div>
+<section class="auth-layout auth-register">
+  <aside class="auth-intro">
+    <a href="{{ url_for('home') }}" class="auth-logo-link"><img src="{{ url_for('static', filename='scholarboard-logo.svg') }}" alt="Scholarboard"></a>
+    <span class="auth-kicker">YOUR NEXT CHAPTER STARTS HERE</span>
+    <h1>One platform.<br><em>More opportunities.</em></h1>
+    <p>Create your account to discover scholarships, connect with institutions, and follow your application journey.</p>
+    <div class="auth-points"><span>✓ Verified scholarship opportunities</span><span>✓ Student and institution accounts</span><span>✓ Simple application tracking</span></div>
+    <div class="auth-orbit" aria-hidden="true">S</div>
+  </aside>
+  <div class="auth-panel">
+    <div class="auth-panel-heading"><p class="eyebrow">JOIN THE COMMUNITY</p><h2>Create your account</h2><p class="muted">Choose the account type that best describes you.</p></div>
+    <form method="post" id="registrationForm" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="accountRole">I am registering as
+        <select name="role" id="accountRole" required>
+          <option value="student">Student</option>
+          <option value="institution">Institution / School</option>
+        </select>
+      </label>
+      <label for="accountName" id="accountNameLabel">Student's full name
+        <input id="accountName" name="full_name" required maxlength="140" autocomplete="name" placeholder="Enter your full name">
+      </label>
+      <label for="registerEmail">Email address
+        <input id="registerEmail" type="email" name="email" required maxlength="255" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label for="registerPassword">Password
+        <span class="password-field">
+          <input id="registerPassword" type="password" name="password" minlength="12" required autocomplete="new-password" placeholder="Create a strong password">
+          <button class="password-toggle" type="button" data-password-toggle="registerPassword" aria-label="Show password" aria-pressed="false">Show</button>
+        </span>
+        <span class="password-hint" id="passwordStrength">Use at least 12 characters with a mix of letters, numbers and symbols.</span>
+      </label>
+      <label for="confirmPassword">Confirm password
+        <span class="password-field">
+          <input id="confirmPassword" type="password" name="confirm_password" minlength="12" required autocomplete="new-password" placeholder="Enter your password again">
+          <button class="password-toggle" type="button" data-password-toggle="confirmPassword" aria-label="Show password" aria-pressed="false">Show</button>
+        </span>
+      </label>
+      <button class="button full auth-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-switch muted">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</section>
 <script>
+const roleSelect=document.getElementById('accountRole');
+const nameLabel=document.getElementById('accountNameLabel');
+const nameInput=document.getElementById('accountName');
+function updateAccountNameField(){
+  const institution=roleSelect.value==='institution';
+  nameLabel.firstChild.nodeValue=institution?'Institution name':'Student\'s full name';
+  nameInput.placeholder=institution?'Enter the official institution name':'Enter your full name';
+  nameInput.autocomplete=institution?'organization':'name';
+}
+roleSelect.addEventListener('change',updateAccountNameField);
+updateAccountNameField();
 document.querySelectorAll('[data-password-toggle]').forEach(function(button){
   button.addEventListener('click',function(){
     const field=document.getElementById(button.dataset.passwordToggle);
-    const reveal=field.type==='password';
-    field.type=reveal?'text':'password';
+    const reveal=field.type==='password';field.type=reveal?'text':'password';
     button.textContent=reveal?'Hide':'Show';
     button.setAttribute('aria-label',reveal?'Hide password':'Show password');
     button.setAttribute('aria-pressed',String(reveal));
@@ -47,12 +69,9 @@ const password=document.getElementById('registerPassword');
 const confirmPassword=document.getElementById('confirmPassword');
 const strength=document.getElementById('passwordStrength');
 password.addEventListener('input',function(){
-  const value=password.value;
-  let score=0;
-  if(value.length>=12)score++;
-  if(/[a-z]/.test(value)&&/[A-Z]/.test(value))score++;
-  if(/\d/.test(value))score++;
-  if(/[^A-Za-z0-9]/.test(value))score++;
+  const value=password.value;let score=0;
+  if(value.length>=12)score++;if(/[a-z]/.test(value)&&/[A-Z]/.test(value))score++;
+  if(/\d/.test(value))score++;if(/[^A-Za-z0-9]/.test(value))score++;
   strength.textContent=['Use at least 12 characters with a mix of letters, numbers and symbols.','Weak password','Fair password','Good password','Strong password'][score];
 });
 document.getElementById('registrationForm').addEventListener('submit',function(event){
