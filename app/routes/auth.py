@@ -117,8 +117,10 @@ def admin_login():
 
         if attempt and attempt.locked_until > now:
             flash("Too many failed attempts. Please try again later.", "danger")
-        elif not expected_pin or admin_user is None:
-            flash("Administrator access is not configured. Contact the platform administrator.", "danger")
+        elif not expected_pin:
+            flash("Administrator PIN is missing from the hosting environment. Set SCHOLARBOARD_ADMIN_PIN in Abasthan.", "danger")
+        elif admin_user is None:
+            flash("No active administrator account was found in the production database. Configure SCHOLARBOARD_ADMIN_EMAIL for an existing admin account or provision one.", "danger")
         else:
             valid = hmac.compare_digest(pin, expected_pin)
             if valid:
