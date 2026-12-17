@@ -23,7 +23,7 @@
       <a href="{{ url_for('messaging.inbox') }}">Messages</a>
       <form method="post" action="{{ url_for('auth.logout') }}" class="nav-logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-link">Log out</button></form>
     {% else %}
-      <a href="{{ url_for('auth.login') }}">Log in</a><a class="button small" href="{{ url_for('auth.register') }}">Create account</a>
+      <a href="{{ url_for('auth.login') }}">Log in</a><a class="button small" href="{{ url_for('auth.admin_login') }}">Admin</a><a class="button small" href="{{ url_for('auth.register') }}">Create account</a>
     {% endif %}
     <label class="language-control"><span class="sr-only">Language</span><select data-language-select aria-label="Select language"><option value="en">English</option><option value="fr">Français</option></select></label>
   </nav>
@@ -49,6 +49,7 @@
         </form>
       {% else %}
         <a href="{{ url_for('auth.login') }}">◎ <span>Log in</span></a>
+        <a href="{{ url_for('auth.admin_login') }}">⚙ <span>Admin</span></a>
         <a href="{{ url_for('auth.register') }}">＋ <span>Create account</span></a>
       {% endif %}
     </div>

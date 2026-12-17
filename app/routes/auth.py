@@ -97,10 +97,10 @@ def admin_login():
         return redirect(url_for("admin.dashboard"))
 
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
         pin = request.form.get("pin", "")
         expected_email = os.getenv("SCHOLARBOARD_ADMIN_EMAIL", "").strip().lower()
         expected_pin = os.getenv("SCHOLARBOARD_ADMIN_PIN", "")
+        email = expected_email
         attempt_key = _admin_attempt_key(email)
         now = time.time()
         attempt = db.session.get(AdminLoginAttempt, attempt_key)
@@ -111,7 +111,6 @@ def admin_login():
             user = User.query.filter_by(email=email, role="admin").first()
             valid = (
                 bool(expected_email and expected_pin)
-                and hmac.compare_digest(email, expected_email)
                 and hmac.compare_digest(pin, expected_pin)
                 and user is not None
                 and user.account_status == "active"

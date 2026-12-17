@@ -14,11 +14,16 @@
     <div class="auth-panel-heading"><p class="eyebrow">{% if admin_login %}ADMINISTRATOR ACCESS{% else %}WELCOME BACK{% endif %}</p><h2>{% if admin_login %}Administrator sign in{% else %}Sign in to your account{% endif %}</h2><p class="muted">Enter your details to continue.</p></div>
     <form method="post" class="auth-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <label for="loginEmail">Email address<input id="loginEmail" type="email" name="email" required autocomplete="username" placeholder="you@example.com"></label>
       {% if admin_login %}
-      <label for="adminPin">Administrator PIN
-        <input id="adminPin" type="password" name="pin" required inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" autocomplete="one-time-code" placeholder="Enter your PIN">
+      <label for="adminPin">Enter your 4-digit administrator PIN
+        <input id="adminPin" type="password" name="pin" required inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="one-time-code" placeholder="••••" aria-label="Administrator PIN">
       </label>
+      <div class="admin-pin-pad" aria-label="PIN keypad" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 20px;max-width:300px">
+        {% for digit in ['1','2','3','4','5','6','7','8','9','clear','0','back'] %}
+          <button type="button" class="button small pin-key" data-pin-key="{{ digit }}" style="min-height:48px">{{ 'Clear' if digit == 'clear' else '⌫' if digit == 'back' else digit }}</button>
+        {% endfor %}
+      </div>
+      <p class="muted" style="font-size:.85rem">Tap the numbers to enter your PIN. Access opens automatically after four digits.</p>
       {% else %}
       <label for="loginPassword">Password
         <span class="password-field"><input id="loginPassword" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password"><button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false">Show</button></span>
@@ -36,6 +41,21 @@
   </div>
 </section>
 <script>
+const pinField=document.getElementById('adminPin');
+if(pinField){
+  const pinForm=pinField.closest('form');
+  function submitPinWhenReady(){if(pinField.value.length===4) pinForm.requestSubmit();}
+  document.querySelectorAll('[data-pin-key]').forEach(function(key){
+    key.addEventListener('click',function(){
+      const value=key.dataset.pinKey;
+      if(value==='clear') pinField.value='';
+      else if(value==='back') pinField.value=pinField.value.slice(0,-1);
+      else if(pinField.value.length<4) pinField.value+=value;
+      submitPinWhenReady();
+    });
+  });
+  pinField.addEventListener('input',function(){pinField.value=pinField.value.replace(/\\D/g,'').slice(0,4);submitPinWhenReady();});
+}
 document.querySelectorAll('[data-password-toggle]').forEach(function(button){
   button.addEventListener('click',function(){
     const field=document.getElementById(button.dataset.passwordToggle);
