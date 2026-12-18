@@ -65,9 +65,12 @@ def detail(slug):
             already_applied = Application.query.filter_by(
                 scholarship_id=scholarship.id, student_id=profile.id
             ).first() is not None
-        is_saved = SavedScholarship.query.filter_by(
-            scholarship_id=scholarship.id, student_id=profile.id
-        ).first() is not None
+        is_saved = (
+            SavedScholarship.query.filter_by(
+                scholarship_id=scholarship.id, student_id=profile.id
+            ).first() is not None
+            if profile else False
+        )
     else:
         is_saved = False
     return render_template(
@@ -189,7 +192,7 @@ def save(scholarship_id):
     if current_user.role != "student":
         abort(403)
     profile = StudentProfile.query.filter_by(user_id=current_user.id).first_or_404()
-    scholarship = public_scholarships_query().filter_by(id=scholarship_id).first()
+    scholarship = public_scholarships_query().filter(Scholarship.id == scholarship_id).first()
     if not scholarship:
         abort(404)
 
