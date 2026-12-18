@@ -932,3 +932,8 @@ body:has(.auth-layout) .container {
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+@media(max-width:620px) {
+  .mobile-bottom-nav { display:flex; justify-content:space-around; }
+  .mobile-bottom-nav .mobile-nav-link { flex:1 1 0; min-width:0; }
+}
