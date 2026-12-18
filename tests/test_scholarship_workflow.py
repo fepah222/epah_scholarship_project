@@ -2,7 +2,7 @@ import uuid
 from datetime import date, timedelta
 
 from app.extensions import db
-from app.models import User, StudentProfile, InstitutionProfile, Scholarship, Application, SavedScholarship, Conversation, ConversationParticipant
+from app.models import User, StudentProfile, InstitutionProfile, Scholarship, Application, SavedScholarship, Conversation, ConversationParticipant, Message
 
 
 def make_user(role, name, email):
@@ -308,3 +308,34 @@ def test_student_can_start_only_one_conversation_with_an_institution(client, app
         ).count()
         assert participants == 2
         assert client.get(f"/messages/{Conversation.query.first().id}").status_code == 200
+
+
+def test_conversation_socket_sends_and_persists_messages(client, app):
+    from app.extensions import socketio
+
+    with app.app_context():
+        _, institution, student_user, _, _ = scholarship_setup()
+        login_as(client, student_user)
+        client.post(f"/messages/start/institution/{institution.id}")
+        conversation = Conversation.query.one()
+
+        socket_client = socketio.test_client(app, flask_test_client=client)
+        assert socket_client.is_connected()
+        socket_client.emit(
+            "join_conversation", {"conversation_id": conversation.id}
+        )
+        joined_events = socket_client.get_received()
+        assert any(event["name"] == "joined_conversation" for event in joined_events)
+
+        socket_client.emit(
+            "send_message",
+            {"conversation_id": conversation.id, "message": "Hello institution"},
+        )
+        sent_events = socket_client.get_received()
+        assert any(event["name"] == "new_message" for event in sent_events)
+        assert any(event["name"] == "message_sent" for event in sent_events)
+        saved_message = Message.query.filter_by(
+            conversation_id=conversation.id
+        ).one()
+        assert saved_message.message_text == "Hello institution"
+        socket_client.disconnect()
