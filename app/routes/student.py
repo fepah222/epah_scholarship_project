@@ -220,6 +220,22 @@ def edit_profile():
                                    levels=LEVELS, fields=FIELDS), 400
 
         if country and level:
+            allowed_systems = ["National education system", "International curriculum", "Other / not listed"]
+            if country_code == "CM":
+                allowed_systems = ["English-speaking subsystem", "French-speaking subsystem", "Technical / vocational", "International curriculum", "Other / not listed"]
+            selected_system = request.form.get("education_system", "").strip()
+            selected_stage = request.form.get("academic_stage", "").strip()
+            selected_qualification = request.form.get("qualification", "").strip()
+            allowed_stages = COUNTRY_STAGES.get(country_code, {}).get(level, GENERIC_STAGES.get(level, [])) + ["Other / not listed"]
+            if selected_system and selected_system not in allowed_systems:
+                flash("Please choose a valid education system.", "danger")
+                return render_template("student/profile.html", profile=student, academic=academic, countries=sorted(pycountry.countries, key=lambda item: item.name), levels=LEVELS, fields=FIELDS), 400
+            if selected_stage and selected_stage not in allowed_stages:
+                flash("Please choose a valid academic stage.", "danger")
+                return render_template("student/profile.html", profile=student, academic=academic, countries=sorted(pycountry.countries, key=lambda item: item.name), levels=LEVELS, fields=FIELDS), 400
+            if selected_qualification and selected_qualification not in QUALIFICATIONS:
+                flash("Please choose a valid qualification.", "danger")
+                return render_template("student/profile.html", profile=student, academic=academic, countries=sorted(pycountry.countries, key=lambda item: item.name), levels=LEVELS, fields=FIELDS), 400
             if academic is None:
                 academic = StudentAcademicProfile(
                     id=str(uuid.uuid4()), student_id=student.id,
@@ -227,10 +243,10 @@ def edit_profile():
                 )
                 db.session.add(academic)
             academic.country_code = country_code
-            academic.education_system = request.form.get("education_system", "").strip()[:120]
+            academic.education_system = selected_system[:120]
             academic.education_level_code = level
-            academic.academic_stage = request.form.get("academic_stage", "").strip()[:100]
-            academic.qualification = request.form.get("qualification", "").strip()[:100]
+            academic.academic_stage = request.form.get("academic_stage_other", "").strip()[:100] if selected_stage == "Other / not listed" else selected_stage[:100]
+            academic.qualification = request.form.get("qualification_other", "").strip()[:100] if selected_qualification == "Other / not listed" else selected_qualification[:100]
             academic.field_of_study_code = field_code or None
             academic.programme_name = request.form.get("programme_name", "").strip()[:180]
             academic.institution_name = request.form.get("academic_institution", "").strip()[:180]
