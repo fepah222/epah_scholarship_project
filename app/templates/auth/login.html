@@ -25,6 +25,9 @@
       </div>
       <p class="muted" style="font-size:.85rem">Tap the numbers to enter your PIN. Access opens automatically after four digits.</p>
       {% else %}
+      <label for="loginEmail">Email address
+        <input id="loginEmail" type="email" name="email" required autocomplete="username" placeholder="Enter your email address">
+      </label>
       <label for="loginPassword">Password
         <span class="password-field"><input id="loginPassword" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password"><button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false">Show</button></span>
       </label>
