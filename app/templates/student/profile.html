@@ -38,7 +38,7 @@
     </label>
     <label>Current class / academic year
       <select name="academic_stage" id="academic-stage">
-        <option value="">Choose level and country first</option>
+        <option value="">Choose level and country first</option><option value="Other / not listed">Other / not listed</option>
         {% if academic and academic.academic_stage %}<option selected>{{ academic.academic_stage }}</option>{% endif %}
       </select>
     </label>
@@ -81,9 +81,9 @@
   const stage = document.getElementById("academic-stage");
   const qualification = document.getElementById("qualification");
   const field = document.getElementById("field-of-study");
-  const savedSystem = {{ (academic.education_system if academic else '')|tojson }};
-  const savedStage = {{ (academic.academic_stage if academic else '')|tojson }};
-  const savedQualification = {{ (academic.qualification if academic else '')|tojson }};
+  let savedSystem = {{ (academic.education_system if academic else '')|tojson }};
+  let savedStage = {{ (academic.academic_stage if academic else '')|tojson }};
+  let savedQualification = {{ (academic.qualification if academic else '')|tojson }};
 
   function fill(select, values, placeholder, selectedValue) {
     select.replaceChildren(new Option(placeholder, ""));
@@ -110,7 +110,7 @@
     if (!response.ok) return;
     const data = await response.json();
     fill(system, data.systems, "Choose education system", savedSystem);
-    fill(stage, data.stages, data.stages.length ? "Choose class / academic year" : "Enter your class below if not listed", savedStage);
+    fill(stage, [...data.stages, "Other / not listed"], "Choose class / academic year", savedStage);
     fill(qualification, data.qualifications, "Choose qualification", savedQualification);
     fill(field, data.fields, "Choose field of study", field.value);
   }
