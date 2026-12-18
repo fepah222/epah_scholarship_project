@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <script src="{{ url_for('static', filename='js/language.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -28,6 +29,7 @@
     <label class="language-control"><span class="sr-only">Language</span><select data-language-select aria-label="Select language"><option value="en">English</option><option value="fr">Français</option></select></label>
   </nav>
 
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">☼</button>
   <details class="mobile-menu">
     <summary aria-label="Open website menu"><span class="menu-bars" aria-hidden="true">☰</span><span>Menu</span></summary>
     <div class="mobile-menu-panel">
