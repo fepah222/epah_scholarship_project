@@ -142,7 +142,14 @@ def public_profile(profile_id):
 
     posts = visible_posts.order_by(Post.is_pinned.desc(), Post.published_at.desc()).all()
     followers = InstitutionFollow.query.filter_by(institution_id=profile.id).count()
+    is_following = False
+    if current_user.is_authenticated and current_user.role == "student":
+        student = StudentProfile.query.filter_by(user_id=current_user.id).first()
+        if student:
+            is_following = InstitutionFollow.query.filter_by(
+                student_id=student.id, institution_id=profile.id
+            ).first() is not None
     return render_template(
         "institution/public_profile.html", profile=profile,
-        posts=posts, followers=followers
+        posts=posts, followers=followers, is_following=is_following
     )
