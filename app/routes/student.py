@@ -250,6 +250,7 @@ def edit_profile():
             academic.field_of_study_code = field_code or None
             academic.programme_name = request.form.get("programme_name", "").strip()[:180]
             academic.institution_name = request.form.get("academic_institution", "").strip()[:180]
+            student.current_institution = academic.institution_name
             student.country = country.name
             student.education_level = dict(LEVELS).get(level, level)
             student.field_of_study = dict(FIELDS).get(field_code, request.form.get("field_of_study_other", "").strip())
