@@ -144,6 +144,38 @@ def review_institution(institution_id):
     return redirect(url_for("admin.institutions"))
 
 
+@bp.get("/documents")
+@login_required
+def documents():
+    require_admin()
+    records = InstitutionDocument.query.order_by(InstitutionDocument.uploaded_at.desc()).limit(300).all()
+    institutions_by_id = {p.id: p for p in InstitutionProfile.query.filter(
+        InstitutionProfile.id.in_([d.institution_id for d in records])
+    ).all()} if records else {}
+    return render_template("admin/documents.html", documents=records, institutions=institutions_by_id)
+
+
+@bp.post("/documents/<document_id>/review")
+@login_required
+def review_document(document_id):
+    require_admin()
+    document = db.session.get(InstitutionDocument, document_id)
+    if not document:
+        abort(404)
+    status = request.form.get("status")
+    if status not in ("approved", "rejected", "pending"):
+        abort(400)
+    document.review_status = status
+    document.admin_comment = request.form.get("comment", "").strip()[:2000]
+    document.reviewed_by = current_user.id
+    document.reviewed_at = datetime.now(timezone.utc)
+    log_action(f"institution_document_{status}", "institution_document", document.id,
+               document.admin_comment, {"institution_id": document.institution_id})
+    db.session.commit()
+    flash("Institution document review saved.", "success")
+    return redirect(url_for("admin.documents"))
+
+
 @bp.get("/scholarships")
 @login_required
 def scholarships():
@@ -174,6 +206,30 @@ def review_scholarship(scholarship_id):
     log_action(f"scholarship_{status}", "scholarship", scholarship.id, reason)
     db.session.commit()
     flash("Scholarship review saved.", "success")
+    return redirect(url_for("admin.scholarships"))
+
+
+@bp.post("/scholarships/<scholarship_id>/publication")
+@login_required
+def update_scholarship_publication(scholarship_id):
+    require_admin()
+    scholarship = db.session.get(Scholarship, scholarship_id)
+    if not scholarship:
+        abort(404)
+    status = request.form.get("status")
+    if status not in ("published", "draft", "closed"):
+        abort(400)
+    if status == "published" and (
+        scholarship.approval_status != "approved"
+        or scholarship.institution.verification_status != "approved"
+    ):
+        flash("Only approved scholarships from verified institutions can be published.", "warning")
+        return redirect(url_for("admin.scholarships"))
+    scholarship.publication_status = status
+    log_action(f"scholarship_{status}", "scholarship", scholarship.id,
+               request.form.get("reason", "").strip()[:2000])
+    db.session.commit()
+    flash("Scholarship publication status updated.", "success")
     return redirect(url_for("admin.scholarships"))
 
 
@@ -223,6 +279,21 @@ def review_report(report_id):
     log_action(f"report_{status}", "report", report.id, report.admin_notes)
     db.session.commit()
     flash("Report review saved.", "success")
+    return redirect(url_for("admin.reports"))
+
+
+@bp.post("/content/comments/<comment_id>/hide")
+@login_required
+def hide_comment(comment_id):
+    require_admin()
+    comment = db.session.get(PostComment, comment_id)
+    if not comment:
+        abort(404)
+    comment.deleted_at = datetime.now(timezone.utc)
+    reason = request.form.get("reason", "").strip()[:2000]
+    log_action("comment_hidden", "comment", comment.id, reason)
+    db.session.commit()
+    flash("Comment hidden from public view.", "success")
     return redirect(url_for("admin.reports"))
 
 
