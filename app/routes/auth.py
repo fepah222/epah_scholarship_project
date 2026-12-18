@@ -55,9 +55,11 @@ def register():
         elif User.query.filter_by(email=email).first():
             flash("An account with that email already exists.", "danger")
         else:
+            # Email verification is deliberately not required at this stage.
+            # Keep the verification flag truthful; account_status controls access.
             user = User(
                 id=uid(), full_name=name, email=email, role=role,
-                account_status="active", email_verified=True
+                account_status="active", email_verified=False
             )
             user.set_password(password)
             db.session.add(user)
