@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Saved scholarships{% endblock %}
+{% block content %}
+<p class="eyebrow">STUDENT SPACE</p>
+<h1>Saved scholarships</h1>
+<p class="muted">Opportunities you have bookmarked for later.</p>
+<div class="cards">
+  {% for scholarship in scholarships %}
+    <article class="card">
+      <span class="pill">{{ scholarship.funding_type or 'Scholarship' }}</span>
+      <h3>{{ scholarship.title }}</h3>
+      <p>{{ scholarship.description|truncate(160) }}</p>
+      <small>{{ scholarship.institution.institution_name }}</small>
+      {% if scholarship.application_deadline %}<p class="muted">Deadline: {{ scholarship.application_deadline.strftime('%d %b %Y') }}</p>{% endif %}
+      <a class="text-link" href="{{ url_for('scholarships.detail', slug=scholarship.slug) }}">View opportunity →</a>
+      <form method="post" action="{{ url_for('scholarships.save', scholarship_id=scholarship.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button secondary small" type="submit">Remove from saved</button>
+      </form>
+    </article>
+  {% else %}
+    <div class="empty-state"><h2>No saved scholarships yet</h2><p>Save an opportunity from its details page and it will appear here.</p><a class="button" href="{{ url_for('scholarships.index') }}">Browse scholarships</a></div>
+  {% endfor %}
+</div>
+{% endblock %}
