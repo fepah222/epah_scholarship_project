@@ -170,20 +170,44 @@ def test_profile_image_upload_accepts_png_signature(app):
         assert (Path(app.config["PUBLIC_UPLOAD"]) / saved).is_file()
 
 
-def test_verified_institution_publishes_scholarship_immediately(client, app):
+def test_verified_institution_submits_scholarship_for_admin_review(client, app):
     with app.app_context():
         institution_user = make_user("institution", "Approved Institution", "approved@example.test")
         institution = InstitutionProfile(id=str(uuid.uuid4()), user_id=institution_user.id, institution_name="Approved Institution", verification_status="approved")
         db.session.add(institution)
         db.session.commit()
         login_as(client, institution_user)
-        response = client.post("/scholarships/create", data={"title": "Immediate Publication Award", "description": "A public scholarship opportunity.", "category": "Undergraduate", "funding_type": "Full funding"})
-        scholarship = Scholarship.query.filter_by(title="Immediate Publication Award").one()
+        response = client.post("/scholarships/create", data={"title": "Review Required Award", "description": "A scholarship awaiting administrator review.", "category": "Undergraduate", "funding_type": "Full funding"})
+        scholarship = Scholarship.query.filter_by(title="Review Required Award").one()
+        assert response.status_code == 302
+        assert scholarship.approval_status == "pending"
+        assert scholarship.publication_status == "draft"
+        guest_response = app.test_client().get(f"/scholarships/{scholarship.slug}")
+        assert guest_response.status_code == 404
+
+
+def test_admin_approval_publishes_submitted_scholarship(client, app):
+    with app.app_context():
+        institution_user = make_user("institution", "Approved Institution", "approved@example.test")
+        institution = InstitutionProfile(id=str(uuid.uuid4()), user_id=institution_user.id, institution_name="Approved Institution", verification_status="approved")
+        admin = make_user("admin", "Site Administrator", "admin-review@example.test")
+        scholarship = Scholarship(
+            id=str(uuid.uuid4()), institution_id=institution.id,
+            title="Admin Approved Award", slug="admin-approved-award",
+            description="Awaiting review.", approval_status="pending",
+            publication_status="draft",
+        )
+        db.session.add_all([institution, scholarship])
+        db.session.commit()
+        login_as(client, admin)
+        response = client.post(
+            f"/admin/scholarships/{scholarship.id}/review",
+            data={"status": "approved", "reason": "Verified submission."},
+        )
         assert response.status_code == 302
         assert scholarship.approval_status == "approved"
         assert scholarship.publication_status == "published"
-        guest_response = app.test_client().get(f"/scholarships/{scholarship.slug}")
-        assert guest_response.status_code == 200
+        assert app.test_client().get(f"/scholarships/{scholarship.slug}").status_code == 200
 
 
 def test_unapproved_institution_cannot_publish_scholarship(client, app):
