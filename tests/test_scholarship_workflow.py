@@ -117,20 +117,31 @@ def test_student_dashboard_lists_only_approved_institution_scholarships(client, 
         assert b"Hidden Scholarship" not in response.data
 
 
-def test_admin_login_is_role_restricted(client, app):
+def test_admin_login_requires_pin_and_regular_login_rejects_admin(client, app, monkeypatch):
+    monkeypatch.setenv("SCHOLARBOARD_ADMIN_PIN", "2026")
+    monkeypatch.delenv("SCHOLARBOARD_ADMIN_EMAIL", raising=False)
     with app.app_context():
         admin = make_user("admin", "Site Administrator", "admin@example.test")
         admin.set_password("StrongAdminPassword123!")
-        db.session.commit()
-        response = client.post("/auth/admin-login", data={"email": admin.email, "password": "StrongAdminPassword123!"}, follow_redirects=True)
-        assert response.status_code == 200
-        assert b"Admin" in response.data or b"Pending" in response.data
-        client.post("/auth/logout")
         student = make_user("student", "Ordinary Student", "ordinary@example.test")
         student.set_password("StudentPassword123!")
         db.session.commit()
-        response = client.post("/auth/admin-login", data={"email": student.email, "password": "StudentPassword123!"}, follow_redirects=True)
-        assert b"Invalid administrator credentials" in response.data
+
+    regular_login = client.post(
+        "/auth/login",
+        data={"email": admin.email, "password": "StrongAdminPassword123!"},
+        follow_redirects=True,
+    )
+    assert b"Invalid credentials or inactive account." in regular_login.data
+
+    student_admin_login = client.post(
+        "/auth/admin-login", data={"pin": "1111"}, follow_redirects=True
+    )
+    assert b"Incorrect administrator PIN." in student_admin_login.data
+
+    valid_admin_login = client.post("/auth/admin-login", data={"pin": "2026"})
+    assert valid_admin_login.status_code == 302
+    assert valid_admin_login.headers["Location"].endswith("/admin/")
 
 
 def test_guest_can_follow_external_application_link(client, app):
