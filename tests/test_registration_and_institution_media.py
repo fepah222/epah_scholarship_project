@@ -1,6 +1,5 @@
 import uuid
 from io import BytesIO
-from pathlib import Path
 
 from app.extensions import db
 from app.models import User, StudentProfile, InstitutionProfile
@@ -43,7 +42,7 @@ def test_student_registration_does_not_require_email_verification(client, app):
     with app.app_context():
         user = User.query.filter_by(email="new.student@example.test").one()
         assert user.account_status == "active"
-        assert user.email_verified is True
+        assert user.email_verified is False
         assert StudentProfile.query.filter_by(user_id=user.id).count() == 1
 
 
@@ -64,7 +63,7 @@ def test_institution_registration_is_active_but_still_requires_admin_approval(cl
         user = User.query.filter_by(email="new.institution@example.test").one()
         profile = InstitutionProfile.query.filter_by(user_id=user.id).one()
         assert user.account_status == "active"
-        assert user.email_verified is True
+        assert user.email_verified is False
         assert profile.verification_status == "pending"
 
 
