@@ -119,9 +119,22 @@ def update_user_status(user_id):
         abort(400)
     if status == "suspended" and user.id == current_user.id:
         abort(400)
-    user.account_status = status
     reason = request.form.get("reason", "").strip()[:2000]
-    log_action(f"user_{status}", "user", user.id, reason)
+    action_data = {}
+    if user.role == "institution" and user.institution_profile:
+        profile = user.institution_profile
+        if status == "suspended":
+            action_data["previous_verification_status"] = profile.verification_status
+            profile.verification_status = "suspended"
+        else:
+            previous = AdminAction.query.filter_by(
+                action_type="user_suspended", target_entity_type="user",
+                target_entity_id=user.id,
+            ).order_by(AdminAction.created_at.desc()).first()
+            previous_status = (previous.action_data or {}).get("previous_verification_status") if previous else None
+            profile.verification_status = previous_status if previous_status in ("pending", "approved", "rejected") else "pending"
+    user.account_status = status
+    log_action(f"user_{status}", "user", user.id, reason, action_data or None)
     db.session.commit()
     flash(f"Account {status}.", "success")
     return redirect(url_for("admin.users"))
