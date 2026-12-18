@@ -6,6 +6,7 @@ import uuid
 from datetime import datetime, timezone
 
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+from sqlalchemy import func
 from flask_login import login_user, logout_user, current_user
 from ..extensions import db
 from ..models import User, StudentProfile, InstitutionProfile, UserSettings, AdminLoginAttempt
@@ -18,8 +19,17 @@ def uid():
 
 
 def authenticate(email, password):
-    user = User.query.filter_by(email=email.strip().lower()).first()
-    if user and user.role != "admin" and user.check_password(password) and user.account_status == "active":
+    normalized_email = email.strip().lower()
+    if not normalized_email or not password:
+        return None
+
+    user = User.query.filter(func.lower(User.email) == normalized_email).first()
+    if (
+        user
+        and user.role != "admin"
+        and user.account_status in ("active", "pending")
+        and user.check_password(password)
+    ):
         user.last_login_at = datetime.now(timezone.utc)
         db.session.commit()
         return user
