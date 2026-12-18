@@ -1,8 +1,130 @@
-{% extends 'base.html' %}{% block content %}
-<div class="form-wrap wide"><h1>Your student profile</h1>
-{% if current_user.profile_photo %}<img src="{{ url_for('media_file', filename=current_user.profile_photo) }}" alt="Profile photo" style="width:110px;height:110px;object-fit:cover;border-radius:50%">{% endif %}
-<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-{% for field in ['country','region','city','current_institution','education_level','field_of_study'] %}<label>{{ field.replace('_',' ').title() }}<input name="{{ field }}" value="{{ getattr(profile,field,'') or '' }}"></label>{% endfor %}
-<label>Biography<textarea name="biography">{{ profile.biography or '' }}</textarea></label>
-<label>Profile photo (JPG, PNG or WEBP, maximum 8 MB)<input type="file" name="profile_photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
-<button class="button">Save profile</button></form></div>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-wrap wide">
+  <h1>Your student profile</h1>
+  <p class="muted">Tell us where and what you are studying. Your choices help ScholarConnect identify relevant scholarships.</p>
+  {% if current_user.profile_photo %}
+    <img src="{{ url_for('media_file', filename=current_user.profile_photo) }}" alt="Profile photo" style="width:110px;height:110px;object-fit:cover;border-radius:50%">
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" id="student-profile-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <h2>Location</h2>
+    <label>Country where you are studying
+      <select name="country_code" id="country-code" required>
+        <option value="">Choose your country</option>
+        {% for country in countries %}
+          <option value="{{ country.alpha_2 }}" {% if academic and academic.country_code == country.alpha_2 %}selected{% endif %}>{{ country.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Region / State <input name="region" value="{{ profile.region or '' }}"></label>
+    <label>City <input name="city" value="{{ profile.city or '' }}"></label>
+
+    <h2>Academic information</h2>
+    <label>Education system / pathway
+      <select name="education_system" id="education-system">
+        <option value="">Choose a country first</option>
+        {% if academic and academic.education_system %}<option selected>{{ academic.education_system }}</option>{% endif %}
+      </select>
+    </label>
+    <label>Education level
+      <select name="education_level_code" id="education-level" required>
+        <option value="">Choose education level</option>
+        {% for code, label in levels %}
+          <option value="{{ code }}" {% if academic and academic.education_level_code == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Current class / academic year
+      <select name="academic_stage" id="academic-stage">
+        <option value="">Choose level and country first</option>
+        {% if academic and academic.academic_stage %}<option selected>{{ academic.academic_stage }}</option>{% endif %}
+      </select>
+    </label>
+    <label>Qualification
+      <select name="qualification" id="qualification">
+        <option value="">Choose qualification</option>
+        {% if academic and academic.qualification %}<option selected>{{ academic.qualification }}</option>{% endif %}
+      </select>
+    </label>
+    <label>Field of study
+      <select name="field_of_study_code" id="field-of-study">
+        <option value="">Choose a field</option>
+        {% for code, label in fields %}
+          <option value="{{ code }}" {% if academic and academic.field_of_study_code == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Course / programme name
+      <input name="programme_name" value="{{ academic.programme_name if academic else profile.field_of_study or '' }}" placeholder="e.g. Software Engineering">
+    </label>
+    <label>Institution name
+      <input name="academic_institution" value="{{ academic.institution_name if academic else profile.current_institution or '' }}" placeholder="Enter your school or university">
+    </label>
+    <p class="muted small">If your exact class, qualification or programme is not listed, you can enter it in the course / programme field. We will expand the catalogue over time.</p>
+
+    <h2>About you</h2>
+    <label>Biography<textarea name="biography">{{ profile.biography or '' }}</textarea></label>
+    <label>Profile photo (JPG, PNG or WEBP, maximum 8 MB)
+      <input type="file" name="profile_photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+    </label>
+    <button class="button" type="submit">Save profile</button>
+  </form>
+</div>
+
+<script>
+(() => {
+  const country = document.getElementById("country-code");
+  const level = document.getElementById("education-level");
+  const system = document.getElementById("education-system");
+  const stage = document.getElementById("academic-stage");
+  const qualification = document.getElementById("qualification");
+  const field = document.getElementById("field-of-study");
+  const savedSystem = {{ (academic.education_system if academic else '')|tojson }};
+  const savedStage = {{ (academic.academic_stage if academic else '')|tojson }};
+  const savedQualification = {{ (academic.qualification if academic else '')|tojson }};
+
+  function fill(select, values, placeholder, selectedValue) {
+    select.replaceChildren(new Option(placeholder, ""));
+    values.forEach(value => {
+      const option = typeof value === "string" ? new Option(value, value) : new Option(value.name, value.code);
+      select.add(option);
+    });
+    if (selectedValue && !Array.from(select.options).some(option => option.value === selectedValue)) {
+      select.add(new Option(selectedValue, selectedValue));
+    }
+    if (selectedValue) select.value = selectedValue;
+  }
+
+  async function refreshOptions() {
+    if (!country.value) {
+      fill(system, [], "Choose a country first");
+      fill(stage, [], "Choose country and level");
+      return;
+    }
+    const params = new URLSearchParams({country: country.value, level: level.value});
+    const response = await fetch("{{ url_for('student.academic_options') }}?" + params.toString(), {
+      headers: {"Accept": "application/json"}
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    fill(system, data.systems, "Choose education system", savedSystem);
+    fill(stage, data.stages, data.stages.length ? "Choose class / academic year" : "Enter your class below if not listed", savedStage);
+    fill(qualification, data.qualifications, "Choose qualification", savedQualification);
+    fill(field, data.fields, "Choose field of study", field.value);
+  }
+
+  country.addEventListener("change", () => {
+    fill(system, [], "Loading education systems...");
+    fill(stage, [], "Choose country and level");
+    refreshOptions();
+  });
+  level.addEventListener("change", () => {
+    fill(stage, [], "Loading academic stages...");
+    refreshOptions();
+  });
+  if (country.value) refreshOptions();
+})();
+</script>
+{% endblock %}
