@@ -42,11 +42,17 @@
         {% if academic and academic.academic_stage %}<option selected>{{ academic.academic_stage }}</option>{% endif %}
       </select>
     </label>
+    <label>Academic stage (if not listed)
+      <input name="academic_stage_other" placeholder="Enter your class or academic year">
+    </label>
     <label>Qualification
       <select name="qualification" id="qualification">
         <option value="">Choose qualification</option>
         {% if academic and academic.qualification %}<option selected>{{ academic.qualification }}</option>{% endif %}
       </select>
+    </label>
+    <label>Qualification (if not listed)
+      <input name="qualification_other" placeholder="Enter your qualification">
     </label>
     <label>Field of study
       <select name="field_of_study_code" id="field-of-study">
