@@ -1,13 +1,31 @@
-{% extends 'base.html' %}
+{% extends 'base.html'' %}
 {% block content %}
 <p class="eyebrow">INSTITUTION WORKSPACE</p>
 <h1>{{ profile.institution_name }}</h1>
 <p>Verification status: <span class="pill">{{ profile.verification_status }}</span></p>
+{% if profile.cover_photo_path or profile.logo_path %}
+  <section class="card institution-brand-preview">
+    <h2>Profile appearance</h2>
+    {% if profile.cover_photo_path %}
+      <img src="{{ url_for('media_file', filename=profile.cover_photo_path) }}" alt="{{ profile.institution_name }} cover image" style="display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px">
+    {% endif %}
+    {% if profile.logo_path %}
+      <img src="{{ url_for('media_file', filename=profile.logo_path) }}" alt="{{ profile.institution_name }} logo" style="display:block;width:104px;height:104px;object-fit:contain;margin-top:12px;border-radius:12px">
+    {% endif %}
+    <p class="muted">These images are saved to your institution profile. They appear on the public profile after administrator approval.</p>
+  </section>
+{% else %}
+  <p class="muted">Add your institution logo and cover image from Edit profile.</p>
+{% endif %}
 {% if profile.verification_status != 'approved' %}
   <div class="flash warning">Your institution profile is awaiting administrator approval. Scholarship and post publishing are available after approval.</div>
 {% endif %}
 <div class="actions">
-  <a class="button" href="{{ url_for('institution.public_profile', profile_id=profile.id) }}">View public profile</a>
+  {% if profile.verification_status == 'approved' %}
+    <a class="button" href="{{ url_for('institution.public_profile', profile_id=profile.id) }}">View public profile</a>
+  {% else %}
+    <span class="button secondary" aria-disabled="true">Public profile available after approval</span>
+  {% endif %}
   <a class="button secondary" href="{{ url_for('institution.edit') }}">Edit profile</a>
   {% if profile.verification_status == 'approved' %}
     <a class="button secondary" href="{{ url_for('scholarships.create') }}">Publish scholarship</a>
@@ -22,7 +40,7 @@
       <span class="pill">{{ scholarship.applications|length }} applications</span>
     </div>
   {% else %}
-    <p class="muted">You have not published any scholarships yet.</p>
+    <p class="muted">You have not submitted any scholarships yet.</p>
   {% endfor %}
 </section>
 <section class="card">
@@ -36,7 +54,7 @@
         <option value="public">Everyone — including visitors without accounts</option>
         <option value="accepted_applicants">Only students whose applications have been accepted</option>
       </select>
-      <button class="button">Publish post</button>
+      <button class="button" type="submit">Publish post</button>
     </form>
   {% else %}
     <p class="muted">Post publishing will be enabled after administrator approval.</p>
