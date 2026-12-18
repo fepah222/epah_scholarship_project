@@ -430,3 +430,65 @@ body:has(.auth-layout) .container{max-width:1240px;padding:42px 26px 58px;min-he
 .auth-layout+.auth-layout{margin-top:20px}
 @media(max-width:820px){body:has(.auth-layout) .container{padding:25px 16px 42px}.auth-layout{grid-template-columns:1fr;max-width:560px;min-height:0}.auth-intro{padding:30px 32px 27px;min-height:280px}.auth-logo-link{margin-bottom:30px}.auth-intro h1{font-size:32px;margin:13px 0}.auth-intro>p{font-size:12px;margin:0}.auth-points{grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}.auth-points span{font-size:10px}.auth-orbit{width:70px;height:70px;font-size:29px;right:20px;bottom:12px}.auth-panel{padding:32px}}
 @media(max-width:480px){body:has(.auth-layout) .container{padding:14px 10px 30px}.auth-layout{border-radius:17px}.auth-intro{padding:24px 21px;min-height:0}.auth-logo-link{margin-bottom:23px}.auth-logo-link img{width:145px}.auth-intro h1{font-size:28px}.auth-intro>p{max-width:100%;padding-right:30px}.auth-points{grid-template-columns:1fr;gap:7px}.auth-orbit{width:52px;height:52px;font-size:22px;right:15px;bottom:14px}.auth-panel{padding:26px 21px}.auth-panel-heading{margin-bottom:21px}.auth-panel-heading h2{font-size:25px}}
+
+
+/* Consistent neutral button treatment for desktop header navigation. */
+@media (min-width: 851px) {
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .desktop-nav > a,
+  .desktop-nav > a.button,
+  .desktop-nav .nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 1px solid var(--line, #dfe4e8);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink, #243447);
+    font: 650 12px 'DM Sans', sans-serif;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: none;
+    transition: background .18s, border-color .18s, color .18s;
+  }
+  .desktop-nav > a:hover,
+  .desktop-nav > a.button:hover,
+  .desktop-nav .nav-link:hover,
+  .desktop-nav > a:focus-visible,
+  .desktop-nav .nav-link:focus-visible {
+    background: var(--paper, #f7f7f4);
+    border-color: #b9c4ce;
+    color: var(--ink, #243447);
+    outline: none;
+    box-shadow: none;
+    transform: none;
+  }
+  .desktop-nav .nav-logout {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+  }
+  .desktop-nav .language-control {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+  }
+  .desktop-nav .language-control select {
+    width: auto;
+    min-height: 36px;
+    margin: 0;
+    padding: 6px 28px 6px 10px;
+    border: 1px solid var(--line, #dfe4e8);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink, #243447);
+    font-size: 12px;
+  }
+}
