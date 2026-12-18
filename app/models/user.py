@@ -21,7 +21,7 @@ class User(UserMixin, db.Model):
     def set_password(self, password): self.password_hash=generate_password_hash(password)
     def check_password(self, password): return check_password_hash(self.password_hash, password)
     @property
-    def is_active(self): return self.account_status == 'active'
+    def is_active(self): return self.account_status in ('active', 'pending')
 @login_manager.user_loader
 def load_user(user_id): return db.session.get(User, user_id)
 class EmailVerificationToken(db.Model):
