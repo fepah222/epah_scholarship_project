@@ -4,6 +4,12 @@
 <p class="eyebrow">OPPORTUNITY DIRECTORY</p>
 <h1>Available Scholarships</h1>
 <p class="muted">Explore published scholarship opportunities from approved institutions.</p>
+<form class="search" method="get" action="{{ url_for('scholarships.index') }}" role="search">
+  <label class="sr-only" for="scholarship-search">Search scholarships</label>
+  <input id="scholarship-search" type="search" name="q" value="{{ q or '' }}" placeholder="Search by scholarship title..." aria-label="Search scholarships">
+  <button class="button" type="submit">Search</button>
+  {% if q %}<a class="button secondary" href="{{ url_for('scholarships.index') }}">Clear</a>{% endif %}
+</form>
 <div class="cards">
   {% for s in scholarships %}
     <article class="card">
