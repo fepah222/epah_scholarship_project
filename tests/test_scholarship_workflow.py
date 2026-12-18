@@ -2,7 +2,7 @@ import uuid
 from datetime import date, timedelta
 
 from app.extensions import db
-from app.models import User, StudentProfile, InstitutionProfile, Scholarship, Application, SavedScholarship, Conversation, ConversationParticipant, Message
+from app.models import User, StudentProfile, InstitutionProfile, Scholarship, Application, SavedScholarship, Conversation, ConversationParticipant, Message, Post, PostReaction, PostComment, InstitutionFollow
 
 
 def make_user(role, name, email):
@@ -339,3 +339,74 @@ def test_conversation_socket_sends_and_persists_messages(client, app):
         ).one()
         assert saved_message.message_text == "Hello institution"
         socket_client.disconnect()
+
+
+def test_student_follow_reaction_and_comment_buttons_update_database(client, app):
+    with app.app_context():
+        _, institution, student_user, student, _ = scholarship_setup()
+        post = Post(
+            id=str(uuid.uuid4()), institution_id=institution.id,
+            content="Institution update", visibility="public",
+            publication_status="published",
+        )
+        db.session.add(post)
+        db.session.commit()
+        login_as(client, student_user)
+
+        follow = client.post(f"/social/institutions/{institution.id}/follow")
+        assert follow.status_code == 302
+        assert InstitutionFollow.query.filter_by(
+            student_id=student.id, institution_id=institution.id
+        ).count() == 1
+        client.post(f"/social/institutions/{institution.id}/follow")
+        assert InstitutionFollow.query.filter_by(
+            student_id=student.id, institution_id=institution.id
+        ).count() == 0
+
+        react = client.post(
+            f"/social/posts/{post.id}/react", data={"reaction_type": "like"}
+        )
+        assert react.status_code == 302
+        assert PostReaction.query.filter_by(post_id=post.id, user_id=student_user.id).count() == 1
+        client.post(
+            f"/social/posts/{post.id}/react", data={"reaction_type": "like"}
+        )
+        assert PostReaction.query.filter_by(post_id=post.id, user_id=student_user.id).count() == 0
+
+        comment = client.post(
+            f"/social/posts/{post.id}/comments",
+            data={"comment_text": "Thank you for the update."},
+        )
+        assert comment.status_code == 302
+        assert PostComment.query.filter_by(post_id=post.id).count() == 1
+
+
+def test_institution_can_review_its_own_student_application(client, app):
+    with app.app_context():
+        institution_user, _, _, student, scholarship = scholarship_setup()
+        application = Application(
+            id=str(uuid.uuid4()), scholarship_id=scholarship.id,
+            student_id=student.id, application_reference="EN-REVIEW12345",
+            application_status="submitted",
+        )
+        db.session.add(application)
+        db.session.commit()
+        login_as(client, institution_user)
+        response = client.post(
+            f"/institutions/applications/{application.id}/review",
+            data={"status": "accepted", "reviewer_comment": "Congratulations."},
+        )
+        assert response.status_code == 302
+        assert application.application_status == "accepted"
+        assert application.reviewer_comment == "Congratulations."
+
+
+def test_scholarship_search_filters_by_title(client, app):
+    with app.app_context():
+        _, _, _, _, scholarship = scholarship_setup()
+        response = client.get("/scholarships/?q=Test")
+        assert response.status_code == 200
+        assert scholarship.title.encode() in response.data
+        missing = client.get("/scholarships/?q=NoMatchingScholarship")
+        assert missing.status_code == 200
+        assert scholarship.title.encode() not in missing.data
