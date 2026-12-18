@@ -95,6 +95,16 @@ def users():
     return render_template("admin/users.html", users=records, q=term, role=role, status=status)
 
 
+@bp.get("/users/<user_id>")
+@login_required
+def user_detail(user_id):
+    require_admin()
+    user = db.session.get(User, user_id)
+    if not user:
+        abort(404)
+    return render_template("admin/user_detail.html", user=user)
+
+
 @bp.post("/users/<user_id>/status")
 @login_required
 def update_user_status(user_id):
