@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - main
+      - feature/scholarship-workflow
   workflow_dispatch:
 
 permissions:
