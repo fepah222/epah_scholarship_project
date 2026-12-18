@@ -123,13 +123,14 @@ def test_admin_login_requires_pin_and_regular_login_rejects_admin(client, app, m
     with app.app_context():
         admin = make_user("admin", "Site Administrator", "admin@example.test")
         admin.set_password("StrongAdminPassword123!")
+        admin_email = admin.email
         student = make_user("student", "Ordinary Student", "ordinary@example.test")
         student.set_password("StudentPassword123!")
         db.session.commit()
 
     regular_login = client.post(
         "/auth/login",
-        data={"email": admin.email, "password": "StrongAdminPassword123!"},
+        data={"email": admin_email, "password": "StrongAdminPassword123!"},
         follow_redirects=True,
     )
     assert b"Invalid credentials or inactive account." in regular_login.data
