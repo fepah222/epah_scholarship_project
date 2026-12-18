@@ -17,6 +17,13 @@
 <button class="button small" name="status" value="resolved">Resolve</button>
 <button class="button secondary small" name="status" value="dismissed">Dismiss</button>
 </form>
+{% if report.reported_entity_type == 'comment' %}
+<form method="post" action="{{ url_for('admin.hide_comment', comment_id=report.reported_entity_id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="reason" placeholder="Reason for hiding this comment">
+<button class="button danger small" onclick="return confirm('Hide this comment?')">Hide reported comment</button>
+</form>
+{% endif %}
 {% if report.reported_entity_type == 'post' %}
 <form method="post" action="{{ url_for('admin.hide_post', post_id=report.reported_entity_id) }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
