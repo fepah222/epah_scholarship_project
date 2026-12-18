@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/scholarship-workflow
+      - audit/fix-stagnant-buttons
   pull_request:
     branches:
       - main
