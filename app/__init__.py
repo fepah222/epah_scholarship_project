@@ -51,7 +51,10 @@ def create_app(config_class=Config):
 
     @app.get("/media/<path:filename>")
     def media_file(filename):
-        return send_from_directory(app.config["PUBLIC_UPLOAD"], filename)
+        # Resolve to the same absolute upload root used by save_public_image.
+        # This avoids relative-path differences between local runs and hosts.
+        public_upload_root = Path(app.config["PUBLIC_UPLOAD"]).expanduser().resolve()
+        return send_from_directory(public_upload_root, filename)
 
     @app.get("/health")
     def health():
