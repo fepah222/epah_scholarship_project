@@ -57,7 +57,7 @@ def register():
         else:
             user = User(
                 id=uid(), full_name=name, email=email, role=role,
-                account_status="active", email_verified=False
+                account_status="active", email_verified=True
             )
             user.set_password(password)
             db.session.add(user)
@@ -71,8 +71,11 @@ def register():
             db.session.add(UserSettings(id=uid(), user_id=user.id))
             db.session.commit()
             login_user(user)
+            if role == "institution":
+                flash("Institution account created. Your profile is awaiting administrator approval.", "success")
+                return redirect(url_for("institution.dashboard"))
             flash("Account created. You can now browse and apply for published scholarships.", "success")
-            return redirect(url_for("student.dashboard" if role == "student" else "institution.dashboard"))
+            return redirect(url_for("student.dashboard"))
     return render_template("auth/register.html")
 
 
