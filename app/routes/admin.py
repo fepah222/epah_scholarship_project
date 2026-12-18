@@ -1,9 +1,10 @@
 import csv
 import io
 import uuid
+from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
-from flask import Blueprint, render_template, abort, redirect, url_for, request, flash, Response
+from flask import Blueprint, render_template, abort, redirect, url_for, request, flash, Response, send_file, current_app
 from flask_login import login_required, current_user
 from sqlalchemy import or_, func
 
@@ -153,6 +154,22 @@ def documents():
         InstitutionProfile.id.in_([d.institution_id for d in records])
     ).all()} if records else {}
     return render_template("admin/documents.html", documents=records, institutions=institutions_by_id)
+
+
+@bp.get("/documents/<document_id>/file")
+@login_required
+def institution_document_file(document_id):
+    require_admin()
+    document = db.session.get(InstitutionDocument, document_id)
+    if not document:
+        abort(404)
+    private_root = Path(current_app.config["PRIVATE_UPLOAD"]).expanduser().resolve()
+    stored_path = Path(document.storage_path)
+    candidate = stored_path.resolve() if stored_path.is_absolute() else (private_root / stored_path).resolve()
+    if private_root not in candidate.parents or not candidate.is_file():
+        abort(404)
+    return send_file(candidate, as_attachment=False,
+                     download_name=document.original_filename or "institution-document")
 
 
 @bp.post("/documents/<document_id>/review")
