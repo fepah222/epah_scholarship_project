@@ -122,11 +122,13 @@
   }
 
   country.addEventListener("change", () => {
+    savedSystem = ""; savedStage = ""; savedQualification = "";
     fill(system, [], "Loading education systems...");
     fill(stage, [], "Choose country and level");
     refreshOptions();
   });
   level.addEventListener("change", () => {
+    savedStage = "";
     fill(stage, [], "Loading academic stages...");
     refreshOptions();
   });
