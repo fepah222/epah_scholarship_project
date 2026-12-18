@@ -18,12 +18,26 @@
       <label for="adminPin">Enter your 4-digit administrator PIN
         <input id="adminPin" type="password" name="pin" required inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="one-time-code" placeholder="••••" aria-label="Administrator PIN">
       </label>
-      <div class="admin-pin-pad" aria-label="PIN keypad" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 20px;max-width:300px">
+      <div class="admin-pin-pad" aria-label="PIN keypad">
         {% for digit in ['1','2','3','4','5','6','7','8','9','clear','0','back'] %}
-          <button type="button" class="button small pin-key" data-pin-key="{{ digit }}" style="min-height:48px">{{ 'Clear' if digit == 'clear' else '⌫' if digit == 'back' else digit }}</button>
+          <button type="button" class="button small pin-key" data-pin-key="{{ digit }}">{{ 'Clear' if digit == 'clear' else '⌫' if digit == 'back' else digit }}</button>
         {% endfor %}
       </div>
-      <p class="muted" style="font-size:.85rem">Tap the numbers to enter your PIN. Access opens automatically after four digits.</p>
+      <p class="muted admin-pin-help admin-pin-help-desktop">Type your 4-digit PIN using your keyboard.</p>
+      <p class="muted admin-pin-help admin-pin-help-mobile">Enter your PIN using the keypad or your phone's numeric keyboard.</p>
+      <style>
+        .admin-pin-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 20px;max-width:300px}
+        .admin-pin-pad .pin-key{min-height:48px}
+        .admin-pin-help{font-size:.85rem}
+        .admin-pin-help-mobile{display:none}
+        @media (hover:hover) and (pointer:fine){
+          .admin-pin-pad{display:none}
+        }
+        @media (hover:none), (pointer:coarse){
+          .admin-pin-help-desktop{display:none}
+          .admin-pin-help-mobile{display:block}
+        }
+      </style>
       {% else %}
       <label for="loginEmail">Email address
         <input id="loginEmail" type="email" name="email" required autocomplete="username" placeholder="Enter your email address">
@@ -57,7 +71,10 @@ if(pinField){
       submitPinWhenReady();
     });
   });
-  pinField.addEventListener('input',function(){pinField.value=pinField.value.replace(/\\D/g,'').slice(0,4);submitPinWhenReady();});
+  pinField.addEventListener('input',function(){pinField.value=pinField.value.replace(/\D/g,'').slice(0,4);submitPinWhenReady();});
+  if(window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+    pinField.focus();
+  }
 }
 document.querySelectorAll('[data-password-toggle]').forEach(function(button){
   button.addEventListener('click',function(){
