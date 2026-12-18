@@ -4,3 +4,4 @@ from .social import MediaAlbum, InstitutionMedia, Post, PostMedia, PostReaction,
 from .messaging import Conversation, ConversationParticipant, Message, MessageReceipt
 from .scholarships import Scholarship, ScholarshipDocument, Application, ApplicationDocument, SavedScholarship
 from .system import Notification, ReminderLog, Report, AdminAction
+from .academic import StudentAcademicProfile
