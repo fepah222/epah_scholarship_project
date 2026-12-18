@@ -2,7 +2,7 @@ import uuid
 from datetime import date, timedelta
 
 from app.extensions import db
-from app.models import User, StudentProfile, InstitutionProfile, Scholarship, Application
+from app.models import User, StudentProfile, InstitutionProfile, Scholarship, Application, SavedScholarship, Conversation, ConversationParticipant
 
 
 def make_user(role, name, email):
@@ -261,3 +261,39 @@ def test_non_accepted_student_cannot_view_restricted_institution_post(client, ap
         response = client.get(f"/institutions/{institution.id}")
         assert response.status_code == 200
         assert b"Private accepted scholars update" not in response.data
+
+
+def test_student_can_save_and_remove_a_scholarship(client, app):
+    with app.app_context():
+        _, _, student_user, student, scholarship = scholarship_setup()
+        login_as(client, student_user)
+        save_response = client.post(f"/scholarships/{scholarship.id}/save")
+        assert save_response.status_code == 302
+        assert SavedScholarship.query.filter_by(
+            student_id=student.id, scholarship_id=scholarship.id
+        ).count() == 1
+        saved_page = client.get("/student/saved")
+        assert saved_page.status_code == 200
+        assert scholarship.title.encode() in saved_page.data
+        remove_response = client.post(f"/scholarships/{scholarship.id}/save")
+        assert remove_response.status_code == 302
+        assert SavedScholarship.query.filter_by(
+            student_id=student.id, scholarship_id=scholarship.id
+        ).count() == 0
+
+
+def test_student_can_start_only_one_conversation_with_an_institution(client, app):
+    with app.app_context():
+        institution_user, institution, student_user, _, _ = scholarship_setup()
+        login_as(client, student_user)
+        first = client.post(f"/messages/start/institution/{institution.id}")
+        assert first.status_code == 302
+        conversation_count = Conversation.query.count()
+        second = client.post(f"/messages/start/institution/{institution.id}")
+        assert second.status_code == 302
+        assert Conversation.query.count() == conversation_count == 1
+        participants = ConversationParticipant.query.filter_by(
+            conversation_id=Conversation.query.first().id, is_active=True
+        ).count()
+        assert participants == 2
+        assert client.get(f"/messages/{Conversation.query.first().id}").status_code == 200
