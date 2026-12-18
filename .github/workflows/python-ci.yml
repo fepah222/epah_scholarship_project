@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - feature/scholarship-workflow
+      - audit/fix-stagnant-buttons
   pull_request:
     branches:
       - main
+      - feature/scholarship-workflow
   workflow_dispatch:
 
 permissions:

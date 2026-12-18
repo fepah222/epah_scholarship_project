@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}User Management · ScholarConnect{% endblock %}
+{% block content %}
+<p class="eyebrow">ADMINISTRATION</p><h1>User management</h1>
+<p class="muted">Search and manage platform accounts. Administrator accounts are protected from suspension here.</p>
+<form method="get" class="filters">
+  <label>Search<input name="q" value="{{ q }}" placeholder="Name or email"></label>
+  <label>Role<select name="role"><option value="">All roles</option>{% for r in ['student','institution','admin'] %}<option value="{{ r }}" {% if role == r %}selected{% endif %}>{{ r|title }}</option>{% endfor %}</select></label>
+  <label>Status<select name="status"><option value="">All statuses</option>{% for s in ['active','pending','inactive','suspended'] %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}</select></label>
+  <button class="button small">Filter</button>
+  <a class="button secondary small" href="{{ url_for('admin.users') }}">Clear</a>
+</form>
+<p><a href="{{ url_for('admin.export_csv', dataset='users') }}">Export users CSV</a></p>
+{% for user in users %}
+<article class="card">
+  <div class="row-between"><div><h3><a href="{{ url_for('admin.user_detail', user_id=user.id) }}">{{ user.full_name }}</a></h3><p>{{ user.email }} · {{ user.role|title }}</p><p class="muted">Status: {{ user.account_status }} · Joined {{ user.created_at.strftime('%d %b %Y') if user.created_at else 'unknown' }} · Last login {{ user.last_login_at.strftime('%d %b %Y') if user.last_login_at else 'Not recorded' }}</p></div></div>
+  {% if user.role != 'admin' %}
+  <form method="post" action="{{ url_for('admin.update_user_status', user_id=user.id) }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="reason" maxlength="2000" placeholder="Reason for status change">
+    {% if user.account_status == 'suspended' %}
+      <button class="button small" name="status" value="active">Restore account</button>
+    {% else %}
+      <button class="button danger small" name="status" value="suspended" onclick="return confirm('Suspend this account?')">Suspend account</button>
+    {% endif %}
+  </form>
+  {% else %}<span class="muted">Protected administrator account</span>{% endif %}
+</article>
+{% else %}<p>No users match these filters.</p>{% endfor %}
+{% endblock %}

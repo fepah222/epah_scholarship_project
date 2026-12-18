@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Administrative Audit Log · ScholarConnect{% endblock %}
+{% block content %}
+<p class="eyebrow">SECURITY & ACCOUNTABILITY</p><h1>Administrative activity</h1>
+<p class="muted">A record of significant administrator decisions and changes. Entries are presented read-only here.</p>
+{% for action in actions %}
+<article class="card">
+<h3>{{ action.action_type|replace('_',' ')|title }}</h3>
+<p>{{ admins.get(action.admin_id).full_name if admins.get(action.admin_id) else 'Administrator account' }} · {{ action.created_at.strftime('%d %b %Y %H:%M:%S') if action.created_at else '' }}</p>
+<p class="muted">Target: {{ action.target_entity_type or 'Platform' }} · {{ action.target_entity_id or '—' }}</p>
+{% if action.reason %}<p>Reason: {{ action.reason }}</p>{% endif %}
+</article>
+{% else %}<p>No administrator actions have been recorded.</p>{% endfor %}
+{% endblock %}

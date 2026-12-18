@@ -35,6 +35,32 @@ def dashboard():
     )
 
 
+@bp.get("/saved")
+@login_required
+def saved_scholarships():
+    if current_user.role != "student":
+        return redirect(url_for("home"))
+    student = profile()
+    scholarships = []
+    if student:
+        scholarships = (
+            Scholarship.query.join(
+                SavedScholarship,
+                SavedScholarship.scholarship_id == Scholarship.id,
+            )
+            .join(InstitutionProfile)
+            .filter(
+                SavedScholarship.student_id == student.id,
+                Scholarship.approval_status == "approved",
+                Scholarship.publication_status == "published",
+                InstitutionProfile.verification_status == "approved",
+            )
+            .order_by(SavedScholarship.created_at.desc())
+            .all()
+        )
+    return render_template("student/saved.html", scholarships=scholarships)
+
+
 @bp.get("/applications")
 @login_required
 def applications():

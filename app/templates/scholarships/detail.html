@@ -35,18 +35,19 @@
       <form method="post" action="{{ url_for('scholarships.apply', scholarship_id=scholarship.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label>Cover letter<textarea name="cover_letter" maxlength="10000" placeholder="Explain your interest and suitability..."></textarea></label>
-        <button class="button">Submit application</button>
+        <button class="button" type="submit">Submit application</button>
       </form>
     {% endif %}
-    <form method="post" action="{{ url_for('scholarships.save', scholarship_id=scholarship.id) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="button secondary">Save scholarship</button>
-    </form>
   {% elif not current_user.is_authenticated %}
     <p class="muted">You can browse this opportunity without an account. Create a free student account or log in to apply through Epah Scholarship.</p>
     <div class="actions"><a class="button" href="{{ url_for('auth.register') }}">Create student account</a><a class="button secondary" href="{{ url_for('auth.login') }}">Log in</a></div>
-  {% else %}
-    <p class="muted">Student accounts are required to submit applications through Epah Scholarship.</p>
+  {% endif %}
+
+  {% if current_user.is_authenticated and current_user.role == 'student' %}
+    <form method="post" action="{{ url_for('scholarships.save', scholarship_id=scholarship.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button secondary" type="submit">{{ 'Remove saved scholarship' if is_saved else 'Save scholarship' }}</button>
+    </form>
   {% endif %}
 </article>
 {% endblock %}

@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <script src="{{ url_for('static', filename='js/language.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -28,6 +29,7 @@
     <label class="language-control"><span class="sr-only">Language</span><select data-language-select aria-label="Select language"><option value="en">English</option><option value="fr">Français</option></select></label>
   </nav>
 
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">☼</button>
   <details class="mobile-menu">
     <summary aria-label="Open website menu"><span class="menu-bars" aria-hidden="true">☰</span><span>Menu</span></summary>
     <div class="mobile-menu-panel">
@@ -56,6 +58,19 @@
   </details>
 </header>
 <main class="container">
+  {% if current_user.is_authenticated and current_user.role == 'admin' %}
+  <nav class="admin-subnav" aria-label="Administration">
+    <a href="{{ url_for('admin.dashboard') }}">Overview</a>
+    <a href="{{ url_for('admin.users') }}">Users</a>
+    <a href="{{ url_for('admin.institutions') }}">Institutions</a>
+    <a href="{{ url_for('admin.documents') }}">Documents</a>
+    <a href="{{ url_for('admin.scholarships') }}">Scholarships</a>
+    <a href="{{ url_for('admin.applications') }}">Applications</a>
+    <a href="{{ url_for('admin.reports') }}">Reports</a>
+    <a href="{{ url_for('admin.activity') }}">Audit log</a>
+    <a href="{{ url_for('admin.system_status') }}">System</a>
+  </nav>
+  {% endif %}
   {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
   {% block content %}{% endblock %}
 </main>

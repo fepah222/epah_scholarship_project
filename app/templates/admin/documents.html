@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Institution Documents · ScholarConnect{% endblock %}
+{% block content %}
+<p class="eyebrow">INSTITUTION VERIFICATION</p><h1>Institution documents</h1>
+<p class="muted">Review documents submitted to support institutional verification. Only the relevant institution records are shown here.</p>
+{% for document in documents %}
+<article class="card">
+<h3>{{ document.document_type or 'Supporting document' }}</h3>
+<p><strong>{{ institutions.get(document.institution_id).institution_name if institutions.get(document.institution_id) else 'Institution unavailable' }}</strong></p>
+<p>{{ document.original_filename or 'Uploaded document' }} · Status: {{ document.review_status|title }}</p>
+<p class="muted">Uploaded {{ document.uploaded_at.strftime('%d %b %Y') if document.uploaded_at else 'Date unavailable' }}</p>
+{% if document.storage_path %}<p><a href="{{ url_for('admin.institution_document_file', document_id=document.id) }}" target="_blank" rel="noopener noreferrer">Open private verification document</a></p>{% endif %}
+<form method="post" action="{{ url_for('admin.review_document', document_id=document.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Review comment<textarea name="comment" rows="2" maxlength="2000">{{ document.admin_comment or '' }}</textarea></label>
+<button class="button small" name="status" value="approved">Mark approved</button>
+<button class="button danger small" name="status" value="rejected">Reject</button>
+<button class="button secondary small" name="status" value="pending">Return to pending</button>
+</form>
+</article>
+{% else %}<p>No institution documents have been uploaded.</p>{% endfor %}
+{% endblock %}

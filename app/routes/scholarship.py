@@ -65,10 +65,19 @@ def detail(slug):
             already_applied = Application.query.filter_by(
                 scholarship_id=scholarship.id, student_id=profile.id
             ).first() is not None
+        is_saved = (
+            SavedScholarship.query.filter_by(
+                scholarship_id=scholarship.id, student_id=profile.id
+            ).first() is not None
+            if profile else False
+        )
+    else:
+        is_saved = False
     return render_template(
         "scholarships/detail.html",
         scholarship=scholarship,
         already_applied=already_applied,
+        is_saved=is_saved,
         today=date.today(),
     )
 
@@ -123,12 +132,12 @@ def create():
             available_positions=positions,
             application_method="external" if external_url else "platform",
             external_application_url=external_url or None,
-            approval_status="approved",
-            publication_status="published",
+            approval_status="pending",
+            publication_status="draft",
         )
         db.session.add(scholarship)
         db.session.commit()
-        flash("Your scholarship is now published and visible to everyone.", "success")
+        flash("Your scholarship has been submitted for administrator review. It will become public after approval.", "success")
         return redirect(url_for("institution.dashboard"))
 
     return render_template("scholarships/create.html")
@@ -183,7 +192,7 @@ def save(scholarship_id):
     if current_user.role != "student":
         abort(403)
     profile = StudentProfile.query.filter_by(user_id=current_user.id).first_or_404()
-    scholarship = public_scholarships_query().filter_by(id=scholarship_id).first()
+    scholarship = public_scholarships_query().filter(Scholarship.id == scholarship_id).first()
     if not scholarship:
         abort(404)
 
@@ -199,4 +208,5 @@ def save(scholarship_id):
             )
         )
     db.session.commit()
-    return redirect(url_for("scholarships.index"))
+    flash("Scholarship removed from your saved list." if existing else "Scholarship saved successfully.", "success")
+    return redirect(url_for("scholarships.detail", slug=scholarship.slug))

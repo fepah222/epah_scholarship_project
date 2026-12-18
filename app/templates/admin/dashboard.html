@@ -1,1 +1,79 @@
-{% extends 'base.html' %}{% block content %}<p class="eyebrow">CONTROL CENTRE</p><h1>Administrator dashboard</h1><div class="stats"><div class="stat"><strong>{{ pending_institutions }}</strong><span>Institutions awaiting review</span></div><div class="stat"><strong>{{ pending_scholarships }}</strong><span>Scholarships awaiting review</span></div></div><div class="actions"><a class="button" href="{{ url_for('admin.institutions') }}">Review institutions</a><a class="button secondary" href="{{ url_for('admin.scholarships') }}">Review scholarships</a></div>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Admin Control Centre · ScholarConnect{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">PLATFORM CONTROL CENTRE</p>
+  <h1>Administrator dashboard</h1>
+  <p class="muted">A live overview of users, institutions, scholarships and platform activity.</p>
+</section>
+<form method="get" class="filters">
+  <label>Reporting period
+    <select name="period">
+      <option value="7d" {% if period == '7d' %}selected{% endif %}>Last 7 days</option>
+      <option value="30d" {% if period == '30d' %}selected{% endif %}>Last 30 days</option>
+      <option value="90d" {% if period == '90d' %}selected{% endif %}>Last 90 days</option>
+    </select>
+  </label>
+  <button class="button small" type="submit">Apply</button>
+</form>
+<h2>Platform overview</h2>
+<div class="stats admin-stats">
+  <a class="stat" href="{{ url_for('admin.users') }}"><strong>{{ counts.users }}</strong><span>Registered users</span><small>{{ counts.new_users }} new in selected period</small></a>
+  <a class="stat" href="{{ url_for('admin.users', role='student') }}"><strong>{{ counts.students }}</strong><span>Student accounts</span></a>
+  <a class="stat" href="{{ url_for('admin.institutions') }}"><strong>{{ counts.institutions }}</strong><span>Institutions</span><small>{{ counts.approved_institutions }} approved</small></a>
+  <a class="stat" href="{{ url_for('admin.scholarships') }}"><strong>{{ counts.scholarships }}</strong><span>Scholarships created</span><small>{{ counts.published_scholarships }} published</small></a>
+  <a class="stat" href="{{ url_for('admin.users', status='active') }}"><strong>{{ counts.active_users }}</strong><span>Active accounts</span></a>
+  <a class="stat" href="{{ url_for('admin.users', status='suspended') }}"><strong>{{ counts.suspended_users }}</strong><span>Suspended accounts</span></a>
+</div>
+<h2>Scholarship review status</h2>
+<div class="stats admin-stats">
+  <a class="stat" href="{{ url_for('admin.scholarships') }}"><strong>{{ counts.pending_scholarships }}</strong><span>Pending review</span></a>
+  <div class="stat"><strong>{{ counts.approved_scholarships }}</strong><span>Approved</span></div>
+  <div class="stat"><strong>{{ counts.rejected_scholarships }}</strong><span>Rejected</span></div>
+  <div class="stat"><strong>{{ counts.draft_scholarships }}</strong><span>Draft</span></div>
+</div>
+<h2>Institution review status</h2>
+<div class="stats admin-stats">
+  <a class="stat" href="{{ url_for('admin.institutions') }}"><strong>{{ counts.pending_institutions }}</strong><span>Awaiting verification</span></a>
+  <div class="stat"><strong>{{ counts.approved_institutions }}</strong><span>Approved</span></div>
+  <div class="stat"><strong>{{ counts.rejected_institutions }}</strong><span>Rejected</span></div>
+  <div class="stat"><strong>{{ counts.pending_documents }}</strong><span>Documents awaiting review</span></div>
+</div>
+<h2>Applications and community</h2>
+<div class="stats admin-stats">
+  <a class="stat" href="{{ url_for('admin.applications') }}"><strong>{{ counts.applications }}</strong><span>Total applications</span></a>
+  <a class="stat" href="{{ url_for('admin.applications', status='submitted') }}"><strong>{{ counts.pending_applications }}</strong><span>Awaiting review</span></a>
+  <div class="stat"><strong>{{ counts.accepted_applications }}</strong><span>Accepted</span></div>
+  <div class="stat"><strong>{{ counts.rejected_applications }}</strong><span>Rejected</span></div>
+  <a class="stat" href="{{ url_for('admin.reports') }}"><strong>{{ counts.pending_reports }}</strong><span>Reports awaiting attention</span></a>
+  <div class="stat"><strong>{{ counts.posts }}</strong><span>Institution posts</span></div>
+</div>
+<section class="card">
+  <h2>Administration shortcuts</h2>
+  <div class="actions">
+    <a class="button" href="{{ url_for('admin.users') }}">Manage users</a>
+    <a class="button secondary" href="{{ url_for('admin.institutions') }}">Manage institutions</a>
+    <a class="button secondary" href="{{ url_for('admin.scholarships') }}">Manage scholarships</a>
+    <a class="button secondary" href="{{ url_for('admin.applications') }}">Monitor applications</a>
+    <a class="button secondary" href="{{ url_for('admin.reports') }}">Review reports</a>
+    <a class="button secondary" href="{{ url_for('admin.activity') }}">Audit history</a>
+    <a class="button secondary" href="{{ url_for('admin.system_status') }}">System health</a>
+  </div>
+</section>
+<div class="grid-two">
+  <section class="card">
+    <h2>Recent registrations</h2>
+    {% for user in recent_users %}
+      <p><strong>{{ user.full_name }}</strong><br><span class="muted">{{ user.role|title }} · {{ user.created_at.strftime('%d %b %Y') if user.created_at else 'Date unavailable' }}</span></p>
+    {% else %}<p class="muted">No registered users yet.</p>{% endfor %}
+    <a href="{{ url_for('admin.users') }}">View all users →</a>
+  </section>
+  <section class="card">
+    <h2>Recent administrator actions</h2>
+    {% for action in recent_actions %}
+      <p><strong>{{ action.action_type|replace('_',' ')|title }}</strong><br><span class="muted">{{ action.target_entity_type or 'Platform' }} · {{ action.created_at.strftime('%d %b %Y %H:%M') if action.created_at else '' }}</span></p>
+    {% else %}<p class="muted">No administrative actions recorded yet.</p>{% endfor %}
+    <a href="{{ url_for('admin.activity') }}">View audit history →</a>
+  </section>
+</div>
+{% endblock %}

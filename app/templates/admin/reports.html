@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Reports & Moderation · ScholarConnect{% endblock %}
+{% block content %}
+<p class="eyebrow">ADMINISTRATION</p><h1>Reports and complaints</h1>
+<p class="muted">Investigate reports about accounts, scholarships and public content. Private messages and application documents are not exposed in this routine queue.</p>
+{% for report in reports %}
+<article class="card">
+<h3>{{ report.reason|replace('_',' ')|title }} · {{ report.report_status|replace('_',' ')|title }}</h3>
+<p>Reported item: {{ report.reported_entity_type }} · Reference {{ report.reported_entity_id }}</p>
+<p>Submitted by: {{ reporters.get(report.reporter_id).full_name if reporters.get(report.reporter_id) else 'Unknown reporter' }} · {{ report.created_at.strftime('%d %b %Y %H:%M') if report.created_at else '' }}</p>
+<p>{{ report.description or 'No additional description.' }}</p>
+{% if report.admin_notes %}<p><strong>Previous admin notes:</strong> {{ report.admin_notes }}</p>{% endif %}
+<form method="post" action="{{ url_for('admin.review_report', report_id=report.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Investigation notes<textarea name="notes" rows="2" maxlength="4000">{{ report.admin_notes or '' }}</textarea></label>
+<button class="button small" name="status" value="under_review">Mark under review</button>
+<button class="button small" name="status" value="resolved">Resolve</button>
+<button class="button secondary small" name="status" value="dismissed">Dismiss</button>
+</form>
+{% if report.reported_entity_type == 'comment' %}
+<form method="post" action="{{ url_for('admin.hide_comment', comment_id=report.reported_entity_id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="reason" placeholder="Reason for hiding this comment">
+<button class="button danger small" onclick="return confirm('Hide this comment?')">Hide reported comment</button>
+</form>
+{% endif %}
+{% if report.reported_entity_type == 'post' %}
+<form method="post" action="{{ url_for('admin.hide_post', post_id=report.reported_entity_id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="reason" placeholder="Reason for hiding this post">
+<button class="button danger small" onclick="return confirm('Hide this post from public feeds?')">Hide reported post</button>
+</form>
+{% endif %}
+</article>
+{% else %}<p>No reports have been submitted.</p>{% endfor %}
+{% endblock %}

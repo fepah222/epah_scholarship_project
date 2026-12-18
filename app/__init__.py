@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from flask import Flask, render_template, send_from_directory
+from flask import Flask, render_template, send_file, abort
 from sqlalchemy import text
 
 from config import Config
@@ -51,7 +51,13 @@ def create_app(config_class=Config):
 
     @app.get("/media/<path:filename>")
     def media_file(filename):
-        return send_from_directory(app.config["PUBLIC_UPLOAD"], filename)
+        # Resolve and constrain the requested file to the public upload root.
+        # This serves the same absolute path used by save_public_image.
+        public_upload_root = Path(app.config["PUBLIC_UPLOAD"]).expanduser().resolve()
+        candidate = (public_upload_root / filename).resolve()
+        if public_upload_root not in candidate.parents or not candidate.is_file():
+            abort(404)
+        return send_file(candidate)
 
     @app.get("/health")
     def health():

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Account Details · ScholarConnect{% endblock %}
+{% block content %}
+<p class="eyebrow">USER MANAGEMENT</p><h1>{{ user.full_name }}</h1>
+<p class="muted">{{ user.email }} · {{ user.role|title }}</p>
+<div class="stats">
+<div class="stat"><strong>{{ user.account_status|title }}</strong><span>Account status</span></div>
+<div class="stat"><strong>{{ user.created_at.strftime('%d %b %Y') if user.created_at else '—' }}</strong><span>Registration date</span></div>
+<div class="stat"><strong>{{ user.last_login_at.strftime('%d %b %Y') if user.last_login_at else '—' }}</strong><span>Last login</span></div>
+</div>
+{% if user.student_profile %}
+<section class="card"><h2>Student profile</h2>
+<p><strong>Country:</strong> {{ user.student_profile.country or 'Not provided' }}</p>
+<p><strong>Region / city:</strong> {{ user.student_profile.region or '—' }} {{ user.student_profile.city or '' }}</p>
+<p><strong>Current institution:</strong> {{ user.student_profile.current_institution or 'Not provided' }}</p>
+<p><strong>Education level:</strong> {{ user.student_profile.education_level or 'Not provided' }}</p>
+<p><strong>Field of study:</strong> {{ user.student_profile.field_of_study or 'Not provided' }}</p>
+<p><strong>Graduation year:</strong> {{ user.student_profile.graduation_year or 'Not provided' }}</p>
+<p class="muted">Private application documents and qualification files are not displayed in routine account management.</p>
+</section>
+{% elif user.institution_profile %}
+<section class="card"><h2>Institution profile</h2>
+<p><strong>Name:</strong> {{ user.institution_profile.institution_name }}</p>
+<p><strong>Type:</strong> {{ user.institution_profile.institution_type or 'Not provided' }}</p>
+<p><strong>Verification:</strong> {{ user.institution_profile.verification_status|title }}</p>
+<p><strong>Location:</strong> {{ user.institution_profile.city or '' }}, {{ user.institution_profile.country or '' }}</p>
+<p><strong>Official email:</strong> {{ user.institution_profile.official_email or user.email }}</p>
+<p><strong>Website:</strong> {{ user.institution_profile.website or 'Not provided' }}</p>
+<p><strong>Registration number:</strong> {{ user.institution_profile.registration_number or 'Not provided' }}</p>
+</section>
+{% endif %}
+<a class="button secondary" href="{{ url_for('admin.users') }}">Back to users</a>
+{% endblock %}

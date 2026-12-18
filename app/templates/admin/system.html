@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}System Status · ScholarConnect{% endblock %}
+{% block content %}
+<p class="eyebrow">PLATFORM OPERATIONS</p><h1>System health</h1>
+<p class="muted">Operational indicators only. Secrets, credentials and private configuration are never displayed.</p>
+<div class="stats">
+<div class="stat"><strong>{{ database_status }}</strong><span>Database connection</span></div>
+<div class="stat"><strong>{{ database_engine|title }}</strong><span>Database engine</span></div>
+<div class="stat"><strong>{{ users_count }}</strong><span>Registered accounts</span></div>
+<div class="stat"><strong>Not configured</strong><span>Automated backup monitoring</span></div>
+</div>
+<p class="muted">Backup status is not currently connected to a backup service, so this page does not claim that backups have run.</p>
+{% endblock %}
